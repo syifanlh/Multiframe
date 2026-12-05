@@ -1,0 +1,48 @@
+name: CI/CD Multiframe Web
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # 1. TAHAP CI (Robot Pemeriksa File di dalam folder multimedia_landing_page)
+  ci-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari GitHub
+        uses: actions/checkout@v4
+
+      - name: Cek apakah file wajib lengkap
+        run: |
+          test -f multimedia_landing_page/index.html
+          test -f multimedia_landing_page/style.css
+          test -f multimedia_landing_page/script.js
+          echo "Mantap! Semua file utama di multimedia_landing_page lengkap!"
+
+  # 2. TAHAP CD (Robot Kurir Upload ke Internet)
+  cd-deploy:
+    needs: ci-check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Bungkus isi folder multimedia_landing_page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'multimedia_landing_page'
+
+      - name: Tayangkan ke internet
+        id: deployment
+        uses: actions/deploy-pages@v4
