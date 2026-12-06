@@ -11,14 +11,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link) {
 
 const heroSlides = Array.from(document.querySelectorAll(".home .hero-slide"));
 const heroPhotoSequence = [
-    "foto/foto member.jpg",
-    "foto/foto team.JPG",
-    "foto/Galery 1.JPG",
-    "foto/Galery 2.JPG",
-    "foto/Galery 3.jpg",
-    "foto/indoor-photo.jpg",
-    "foto/outdoor-photo.jpg",
-    "foto/strobist-photo.jpg"
+    "foto/halaman utama 1.png",
+    "foto/halaman utama 2.png"
 ];
 
 if (heroSlides.length === 2) {
@@ -49,37 +43,61 @@ if (heroSlides.length === 2) {
     }, 5000);
 }
 
-const bestsellerGrid = document.querySelector("#catalog-items");
-const previousBestsellerButton = document.querySelector(".bestseller-scroll-previous");
-const nextBestsellerButton = document.querySelector(".bestseller-scroll-next");
+const homeSection = document.querySelector("#home");
 
-if (bestsellerGrid && previousBestsellerButton && nextBestsellerButton) {
-    const updateBestsellerButtons = function() {
-        const maxScroll = bestsellerGrid.scrollWidth - bestsellerGrid.clientWidth;
-        previousBestsellerButton.hidden = bestsellerGrid.scrollLeft <= 0;
-        nextBestsellerButton.hidden = maxScroll <= 0 || bestsellerGrid.scrollLeft >= maxScroll - 1;
+if (homeSection && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let heroScrollFrame = 0;
+
+    const updateHeroScrollEffect = function() {
+        heroScrollFrame = 0;
+        const progress = Math.min(window.scrollY / (homeSection.offsetHeight * 0.88), 1);
+        homeSection.style.setProperty("--hero-scroll-progress", progress.toFixed(3));
+        homeSection.style.setProperty("--hero-scroll-opacity", (1 - progress).toFixed(3));
+        homeSection.style.setProperty("--hero-scroll-blur", (progress * 6).toFixed(2) + "px");
+        homeSection.style.setProperty("--hero-scroll-lift", (progress * -12).toFixed(2) + "px");
     };
 
-    const scrollBestsellerGrid = function(direction) {
-        const card = bestsellerGrid.querySelector(".bestseller-card");
-        if (!card) return;
+    const requestHeroScrollUpdate = function() {
+        if (heroScrollFrame) return;
+        heroScrollFrame = window.requestAnimationFrame(updateHeroScrollEffect);
+    };
 
-        const gap = parseFloat(window.getComputedStyle(bestsellerGrid).gap) || 0;
-        bestsellerGrid.scrollBy({
-            left: direction * (card.getBoundingClientRect().width + gap),
-            behavior: "smooth"
+    window.addEventListener("scroll", requestHeroScrollUpdate, { passive: true });
+    window.addEventListener("resize", requestHeroScrollUpdate);
+    updateHeroScrollEffect();
+}
+
+const revealTargets = document.querySelectorAll(
+    ".bestseller-heading, .bestseller-card, .page-heading, .gallery-card, .why-intro, .feature-item, .why-stat, .contact-card, .contact-note"
+);
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const revealOrderByGroup = new Map();
+
+    revealTargets.forEach(function(element) {
+        const group = element.closest(".bestseller-grid, .gallery-row, .feature-strip, .why-stats, .contact-grid")
+            || element.parentElement;
+        const order = revealOrderByGroup.get(group) || 0;
+        element.style.setProperty("--reveal-delay", Math.min(order, 4) * 70 + "ms");
+        revealOrderByGroup.set(group, order + 1);
+        element.classList.add("scroll-reveal");
+    });
+
+    const revealObserver = new IntersectionObserver(function(entries, observer) {
+        entries.forEach(function(entry) {
+            if (!entry.isIntersecting) return;
+
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
         });
-    };
+    }, {
+        threshold: 0.12,
+        rootMargin: "0px 0px -35px 0px"
+    });
 
-    previousBestsellerButton.addEventListener("click", function() {
-        scrollBestsellerGrid(-1);
+    revealTargets.forEach(function(element) {
+        revealObserver.observe(element);
     });
-    nextBestsellerButton.addEventListener("click", function() {
-        scrollBestsellerGrid(1);
-    });
-    bestsellerGrid.addEventListener("scroll", updateBestsellerButtons, { passive: true });
-    window.addEventListener("resize", updateBestsellerButtons);
-    updateBestsellerButtons();
 }
 
 const authPage = document.querySelector("#auth-page");
