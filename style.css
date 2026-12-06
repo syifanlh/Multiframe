@@ -2476,3 +2476,75 @@ body.landing-page .why-section {
         padding-bottom: 56px;
     }
 }
+
+body.landing-page .home {
+    position: relative;
+    background: #10232c;
+    color: #fff;
+}
+
+body.landing-page .home .studio-showcase {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+}
+
+body.landing-page .home .showcase-photo::after {
+    background:
+        linear-gradient(90deg, rgba(6, 17, 28, .76) 0%, rgba(6, 17, 28, .62) 35%, rgba(6, 17, 28, .34) 68%, rgba(6, 17, 28, .3) 100%),
+        linear-gradient(0deg, rgba(6, 17, 28, .34) 0%, transparent 28%, transparent 75%, rgba(6, 17, 28, .2) 100%);
+}
+
+body.landing-page .home .hero-slide {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    opacity: 0;
+    filter: contrast(1.04) saturate(1.04);
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: opacity 1s ease;
+}
+
+body.landing-page .home .hero-slide.is-active {
+    opacity: 1;
+}
+
+body.landing-page .home .hero-copy h1 {
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, .2);
+}
+
+body.landing-page .home .hero-copy h1 span {
+    color: #86d8e0;
+}
+
+body.landing-page .home .eyebrow {
+    color: rgba(255, 255, 255, .86);
+}
+
+body.landing-page .home .eyebrow-label {
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+}
+
+body.landing-page .home .home-description,
+body.landing-page .home .hero-note {
+    color: rgba(255, 255, 255, .88);
+}
+
+body.landing-page .home .hero-note-mark {
+    color: #86d8e0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.landing-page .home .hero-slide {
+        transition: none;
+    }
+}

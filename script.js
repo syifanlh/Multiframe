@@ -9,6 +9,46 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link) {
     });
 });
 
+const heroSlides = Array.from(document.querySelectorAll(".home .hero-slide"));
+const heroPhotoSequence = [
+    "foto/foto member.jpg",
+    "foto/foto team.JPG",
+    "foto/Galery 1.JPG",
+    "foto/Galery 2.JPG",
+    "foto/Galery 3.jpg",
+    "foto/indoor-photo.jpg",
+    "foto/outdoor-photo.jpg",
+    "foto/strobist-photo.jpg"
+];
+
+if (heroSlides.length === 2) {
+    let activeHeroSlide = 0;
+    let nextHeroPhoto = 1;
+    let isChangingHeroPhoto = false;
+
+    window.setInterval(function() {
+        if (isChangingHeroPhoto) return;
+        isChangingHeroPhoto = true;
+
+        const image = new Image();
+        image.onload = function() {
+            const nextSlide = 1 - activeHeroSlide;
+            heroSlides[nextSlide].src = image.src;
+            heroSlides[nextSlide].classList.add("is-active");
+            heroSlides[activeHeroSlide].classList.remove("is-active");
+            activeHeroSlide = nextSlide;
+            nextHeroPhoto = (nextHeroPhoto + 1) % heroPhotoSequence.length;
+            isChangingHeroPhoto = false;
+        };
+        image.onerror = function() {
+            console.error("Unable to load hero slideshow image:", heroPhotoSequence[nextHeroPhoto]);
+            nextHeroPhoto = (nextHeroPhoto + 1) % heroPhotoSequence.length;
+            isChangingHeroPhoto = false;
+        };
+        image.src = heroPhotoSequence[nextHeroPhoto];
+    }, 5000);
+}
+
 const bestsellerGrid = document.querySelector("#catalog-items");
 const previousBestsellerButton = document.querySelector(".bestseller-scroll-previous");
 const nextBestsellerButton = document.querySelector(".bestseller-scroll-next");
