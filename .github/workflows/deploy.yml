@@ -19,10 +19,11 @@ jobs:
 
       - name: Cek apakah file wajib lengkap
         run: |
-          test -f multimedia_landing_page/index.html
-          test -f multimedia_landing_page/style.css
-          test -f multimedia_landing_page/script.js
-          echo "Mantap! Semua file utama di multimedia_landing_page lengkap!"
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          test -f admin.html
+          echo "Mantap! Semua file lengkap dan siap tayang!"
 
   # 2. TAHAP CD (Robot Kurir Upload ke Internet)
   cd-deploy:
@@ -38,10 +39,10 @@ jobs:
       - name: Siapkan GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Bungkus isi folder multimedia_landing_page
+      - name: Bungkus semua file web
         uses: actions/upload-pages-artifact@v4
         with:
-          path: 'multimedia_landing_page'
+          path: '.'
 
       - name: Tayangkan ke internet
         id: deployment
