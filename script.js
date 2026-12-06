@@ -48,7 +48,6 @@ const authDescription = document.querySelector("#auth-description");
 const authMessage = document.querySelector("#auth-message");
 const googleLoginButton = document.querySelector("#google-login-button");
 const loginButton = document.querySelector(".login-button");
-const authActions = document.querySelector(".auth-actions");
 const config = window.MULTIFRAME_SUPABASE_CONFIG;
 const supabaseLibrary = window.supabase;
 const adminEmail = "arsip@unida.gontor.ac.id";
@@ -77,16 +76,14 @@ function updateAuthControls(session) {
     const user = session && session.user;
 
     if (!user) {
+        loginButton.hidden = false;
         loginButton.disabled = false;
         loginButton.textContent = "Log In";
-        loginButton.removeAttribute("data-auth-logout");
         loginButton.dataset.authOpen = "login";
         return;
     }
 
-    loginButton.textContent = "Log Out";
-    loginButton.removeAttribute("data-auth-open");
-    loginButton.dataset.authLogout = "true";
+    loginButton.hidden = true;
 }
 
 function showAuthPage() {
@@ -104,11 +101,6 @@ function showAuthPage() {
     authMessage.textContent = "";
     delete authMessage.dataset.state;
 
-    const storedError = sessionStorage.getItem("multiframe-auth-error");
-    if (storedError) {
-        sessionStorage.removeItem("multiframe-auth-error");
-        showAuthMessage("Gagal keluar dari akun. " + storedError, "error");
-    }
 }
 
 document.addEventListener("click", function(event) {
@@ -156,34 +148,6 @@ if (googleLoginButton) googleLoginButton.addEventListener("click", async functio
             "error"
         );
         googleLoginButton.disabled = false;
-    }
-});
-
-if (authActions) authActions.addEventListener("click", async function(event) {
-    const logoutButton = event.target.closest("[data-auth-logout]");
-    if (!logoutButton || !supabaseClient) return;
-
-    logoutButton.disabled = true;
-    try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
-    } catch (error) {
-        console.error("Supabase sign out failed:", error);
-        const showLogoutError = function() {
-            showAuthMessage("Gagal keluar dari akun. " + error.message, "error");
-        };
-
-        if (!authPage) {
-            sessionStorage.setItem("multiframe-auth-error", error.message);
-            window.location.href = "index.html#login";
-        } else if (window.location.hash === "#login") {
-            showLogoutError();
-        } else {
-            window.addEventListener("hashchange", showLogoutError, { once: true });
-            window.location.hash = "login";
-        }
-    } finally {
-        logoutButton.disabled = false;
     }
 });
 

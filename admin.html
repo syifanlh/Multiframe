@@ -68,7 +68,6 @@
         .profile-copy strong, .profile-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .profile-copy strong { color: #fff; font-size: 10px; }
         .profile-copy span { margin-top: 3px; color: #8ea6ac; font-size: 9px; }
-        .profile-more { border: 0; background: none; color: #8ea6ac; font-size: 18px; cursor: pointer; }
 
         .main { min-height: 100vh; margin-left: 248px; }
         .topbar { position: sticky; top: 0; z-index: 3; display: flex; height: 68px; align-items: center; justify-content: space-between; padding: 0 37px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.94); backdrop-filter: blur(12px); }
@@ -276,7 +275,6 @@
                 <div class="profile">
                     <div class="avatar" aria-hidden="true">AD</div>
                     <div class="profile-copy"><strong id="admin-name">Admin MultiFrame</strong><span id="admin-email">Administrator</span></div>
-                    <button class="profile-more" id="admin-logout" type="button" aria-label="Keluar dari dashboard">↗</button>
                 </div>
             </div>
         </aside>
@@ -300,7 +298,6 @@
                         <div class="avatar" aria-hidden="true">AD</div>
                         <div><strong>Admin MultiFrame</strong><span>Administrator</span></div>
                     </div>
-                    <button class="button" id="admin-logout-top" type="button">Keluar</button>
                 </div>
                 <section class="notification-panel" id="notifications" aria-label="Notifikasi terbaru" hidden>
                     <div class="notification-panel-head"><strong>Notifikasi terbaru</strong><button id="mark-notifications-read" type="button">Tandai dibaca</button></div>
@@ -674,21 +671,6 @@
                     toggleMenu(false);
                 });
             });
-            async function signOutAdmin() {
-                const logoutButtons = [document.getElementById("admin-logout"), document.getElementById("admin-logout-top")];
-                logoutButtons.forEach(function(button) { button.disabled = true; });
-                try {
-                    const { error } = await supabaseClient.auth.signOut();
-                    if (error) throw error;
-                    window.location.replace("index.html");
-                } catch (error) {
-                    console.error("Admin sign out failed:", error);
-                    notify("Gagal keluar. Silakan coba lagi.");
-                    logoutButtons.forEach(function(button) { button.disabled = false; });
-                }
-            }
-            document.getElementById("admin-logout").addEventListener("click", signOutAdmin);
-            document.getElementById("admin-logout-top").addEventListener("click", signOutAdmin);
             document.querySelectorAll(".pagination button").forEach(function(button) {
                 button.addEventListener("click", function() { notify("Data demo menampilkan halaman pertama."); });
             });
