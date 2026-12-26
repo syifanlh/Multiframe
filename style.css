@@ -1484,6 +1484,34 @@ body.about-page .team-members-five {
     grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+body.about-page .team-members-four {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 12px;
+}
+
+body.about-page .team-members-four .team-member {
+    flex: 0 0 calc((100% - 84px) / 8);
+    max-width: 82px;
+}
+
+body.about-page .team-row {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 82px));
+    justify-content: center;
+    align-items: start;
+    gap: 16px 12px;
+}
+
+body.about-page .team-row-last {
+    grid-template-columns: repeat(10, minmax(0, 82px));
+}
+
+body.about-page .team-row-first {
+    grid-template-columns: repeat(6, minmax(0, 82px));
+}
+
 body.about-page .team-member {
     min-width: 0;
     width: 100%;
@@ -1587,6 +1615,25 @@ body.about-page .team-member strong {
     body.about-page .team-members {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 8px;
+    }
+
+    body.about-page .team-members-four {
+        justify-content: center;
+    }
+
+    body.about-page .team-members-four .team-member {
+        flex: 0 0 calc((100% - 32px) / 5);
+        max-width: 68px;
+    }
+
+    body.about-page .team-row,
+    body.about-page .team-row-last {
+        grid-template-columns: repeat(5, minmax(0, 68px));
+        gap: 8px;
+    }
+
+    body.about-page .team-row-first {
+        grid-template-columns: repeat(5, minmax(0, 68px));
     }
 
     body.about-page .our-team-avatar {
@@ -2345,7 +2392,11 @@ body.about-page .why-section {
 
 body.catalog-page .bestseller-section {
     min-height: 80vh;
-    padding-top: 142px;
+    padding: 142px 24px 88px;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(56,103,189,.07), transparent 22%),
+        radial-gradient(circle at 88% 70%, rgba(201,154,82,.07), transparent 20%),
+        #f7f9fd;
 }
 
 body.catalog-page .bestseller-grid {
@@ -2359,11 +2410,34 @@ body.catalog-page .bestseller-grid {
     scroll-snap-type: none;
 }
 
+@media (min-width: 981px) {
+    body.catalog-page .bestseller-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    body.catalog-page .bestseller-card:nth-child(-n+3) {
+        grid-column: span 2;
+    }
+
+    body.catalog-page .bestseller-card:nth-child(4) {
+        grid-column: 2 / span 2;
+    }
+
+    body.catalog-page .bestseller-card:nth-child(5) {
+        grid-column: 4 / span 2;
+    }
+}
+
 body.catalog-page .bestseller-card {
+    position: relative;
     width: 100%;
-    max-width: 340px;
+    max-width: 350px;
     margin: 0 auto;
     flex: none;
+    border: 0;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(31, 52, 86, .10);
 }
 
 body.catalog-page .bestseller-card-portrait:hover .bestseller-image img,
@@ -2372,6 +2446,7 @@ body.catalog-page .bestseller-card:hover .bestseller-image img {
 }
 
 body.catalog-page .bestseller-image {
+    aspect-ratio: 4 / 4.6;
     background: transparent;
 }
 
@@ -2379,10 +2454,86 @@ body.catalog-page .bestseller-image img {
     transition: transform .35s ease;
 }
 
+body.catalog-page .catalog-card-number {
+    position: absolute;
+    z-index: 3;
+    top: 18px;
+    right: 18px;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(23,45,77,.78);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+
+body.catalog-page .bestseller-content {
+    position: relative;
+    min-height: 148px;
+    padding: 20px 22px 18px;
+}
+
+body.catalog-page .catalog-card-kicker {
+    display: block;
+    margin: 0 0 7px;
+    color: #3867bd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+body.catalog-page .bestseller-content h2 {
+    margin: 0;
+    color: #172d4d;
+    font-size: 22px;
+    letter-spacing: -.03em;
+}
+
+body.catalog-page .bestseller-content p {
+    margin: 8px 0 0;
+    color: #c77a18;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+body.catalog-page .catalog-card-action {
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #71819a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+body.catalog-page .catalog-card-action b {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #3867bd;
+    font-size: 14px;
+}
+
 @media (max-width: 980px) {
     body.catalog-page .bestseller-grid {
         width: min(720px, 100%);
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.catalog-page .bestseller-card:nth-child(5) {
+        grid-column: 1 / -1;
     }
 }
 
@@ -2394,33 +2545,63 @@ body.catalog-page .bestseller-image img {
 }
 
 body.catalog-page .catalog-heading {
-    max-width: 800px;
-    margin: 0 auto 38px;
+    max-width: 850px;
+    margin: 0 auto 46px;
     text-align: center;
 }
 
-body.catalog-page .catalog-heading h1 {
-    margin-top: 10px;
-    color: #172d4d;
-    font-size: clamp(36px, 5vw, 56px);
+body.catalog-page .catalog-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #3867bd;
+    font-size: 10px;
+    letter-spacing: .18em;
+}
+
+body.catalog-page .catalog-eyebrow i {
+    width: 28px;
+    height: 1px;
+    background: #c99a52;
+}
+
+body.catalog-page .catalog-heading-pretitle {
+    margin: 16px auto 4px;
+    color: #c99a52;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: -.06em;
-    line-height: 1.08;
+    letter-spacing: .22em;
+}
+
+body.catalog-page .catalog-heading h1 {
+    margin-top: 4px;
+    color: #172d4d;
+    font-size: clamp(46px, 6vw, 72px);
+    font-weight: 700;
+    letter-spacing: -.055em;
+    line-height: 1;
 }
 
 body.catalog-page .catalog-heading h1 em {
+    display: inline;
     color: #3867bd;
     font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: 1.1em;
+    font-size: 1.12em;
     font-weight: 600;
 }
 
-body.catalog-page .catalog-heading p {
-    max-width: 570px;
-    margin: 14px auto 0;
+body.catalog-page .catalog-heading-description {
+    max-width: 620px;
+    margin: 18px auto 0;
     color: #71819a;
-    font-size: 14px;
-    line-height: 1.75;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+body.catalog-page .catalog-heading-description strong {
+    color: #3867bd;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.12em;
 }
 
 .booking-main {
@@ -2459,6 +2640,276 @@ body.catalog-page .catalog-heading p {
     border-radius: 18px;
     background: #fff;
     box-shadow: 0 18px 45px rgba(31, 57, 91, .08);
+}
+
+.booked-schedule-card {
+    margin-top: 28px;
+    padding: 28px 34px;
+    border: 1px solid #e2e8f2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(31, 57, 91, .08);
+}
+
+.booked-schedule-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.booked-schedule-head h2 {
+    margin-top: 4px;
+    color: #172d4d;
+    font-size: 20px;
+}
+
+.booked-schedule-head p {
+    color: #71819a;
+    font-size: 12px;
+}
+
+.booked-schedule-wrap {
+    overflow-x: auto;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+}
+
+.booked-schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.booked-schedule-table th {
+    padding: 12px 14px;
+    color: #52627a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    background: #f5f7fb;
+    border-bottom: 1px solid #e2e8f2;
+}
+
+.booked-schedule-table td {
+    padding: 12px 14px;
+    color: #172d4d;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.booked-schedule-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.booked-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 600;
+    background: #fee2e2;
+}
+
+.booked-schedule-empty {
+    padding: 18px 14px !important;
+    color: #71819a !important;
+    text-align: center;
+}
+
+.booking-sop-alert {
+    margin: -10px 0 18px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #d7e5f6;
+    border-radius: 14px;
+    background: #edf5ff;
+}
+
+.booking-sop-alert-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #3867bd;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 700;
+}
+
+.booking-sop-alert strong {
+    color: #243f63;
+    font-size: 13px;
+}
+
+.booking-sop-alert p {
+    margin: 3px 0 0;
+    color: #71819a;
+    font-size: 11px;
+}
+
+.booking-sop-open {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #3867bd;
+    border-radius: 10px;
+    color: #3867bd;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.booking-sop-modal {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.booking-sop-modal[hidden] {
+    display: none;
+}
+
+body.sop-modal-open {
+    overflow: hidden;
+}
+
+.booking-sop-backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(23, 45, 77, .62);
+    backdrop-filter: blur(7px);
+}
+
+.booking-sop-panel {
+    position: relative;
+    z-index: 1;
+    width: min(680px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 28px 80px rgba(12, 30, 58, .28);
+}
+
+.booking-sop-head {
+    padding: 24px 26px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8edf5;
+}
+
+.booking-sop-head span {
+    color: #3867bd;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+.booking-sop-head h2 {
+    margin: 6px 0 0;
+    color: #172d4d;
+    font-size: 24px;
+}
+
+.booking-sop-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dbe4ef;
+    border-radius: 50%;
+    color: #304762;
+    background: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.booking-sop-content {
+    padding: 8px 26px 18px;
+}
+
+.booking-sop-content article {
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 12px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.booking-sop-content article:last-child {
+    border-bottom: 0;
+}
+
+.booking-sop-content article > span {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #3867bd;
+    background: #edf5ff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.booking-sop-content strong {
+    color: #243f63;
+    font-size: 13px;
+}
+
+.booking-sop-content p {
+    margin: 5px 0 0;
+    color: #71819a;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.booking-sop-footer {
+    padding: 16px 26px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-top: 1px solid #e8edf5;
+}
+
+.booking-sop-footer p {
+    margin: 0;
+    color: #71819a;
+    font-size: 11px;
+}
+
+.booking-sop-footer p span {
+    color: #3f8a5a;
+    font-weight: 700;
+}
+
+.booking-sop-footer button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #3867bd;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .booking-grid {
@@ -2525,6 +2976,56 @@ body.catalog-page .catalog-heading p {
     cursor: pointer;
 }
 
+.booking-submit:disabled {
+    cursor: not-allowed;
+    background: #aab6c6;
+    opacity: .72;
+}
+
+.booking-submit-wrap {
+    position: relative;
+    width: fit-content;
+}
+
+.booking-submit-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    width: max-content;
+    max-width: 260px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #fff;
+    background: #172d4d;
+    box-shadow: 0 8px 20px rgba(23,45,77,.18);
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    pointer-events: none;
+}
+
+.booking-submit-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border: 5px solid transparent;
+    border-top-color: #172d4d;
+    transform: translateX(-50%);
+}
+
+.booking-submit-wrap:hover .booking-submit-tooltip,
+.booking-submit-wrap:focus-within .booking-submit-tooltip,
+.booking-submit-wrap.is-warning .booking-submit-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
 .booking-message {
     margin-top: 18px;
     padding: 12px 14px;
@@ -2533,6 +3034,12 @@ body.catalog-page .catalog-heading p {
     color: #356843;
     font-size: 12px;
     background: #effaf2;
+}
+
+.booking-message[data-state="error"] {
+    border-color: #efc7c7;
+    color: #873d3d;
+    background: #fff4f4;
 }
 
 @media (max-width: 760px) {
@@ -2556,6 +3063,55 @@ body.catalog-page .catalog-heading p {
 
     .booking-submit {
         width: 100%;
+    }
+
+    .booking-submit-wrap {
+        width: 100%;
+    }
+
+    .booking-sop-alert {
+        grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    .booking-sop-open {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .booking-sop-modal {
+        padding: 12px;
+    }
+
+    .booking-sop-panel {
+        max-height: calc(100vh - 24px);
+    }
+
+    .booking-sop-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .booking-sop-footer button {
+        width: 100%;
+    }
+
+    .booked-schedule-card {
+        padding: 22px 18px;
+    }
+
+    .booked-schedule-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .booked-schedule-head p {
+        text-align: left;
+    }
+
+    .booked-schedule-table th,
+    .booked-schedule-table td {
+        padding-right: 14px;
+        padding-left: 14px;
     }
 }
 
@@ -2831,55 +3387,62 @@ body.catalog-page .catalog-heading p {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
+    max-width: 860px;
+    margin: 0 auto;
 }
 
 .contact-card {
-    min-height: 200px;
-    padding: 25px;
+    min-height: 56px;
+    padding: 10px 16px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
     border: 1px solid #d8e6f7;
-    border-radius: 20px;
+    border-radius: 14px;
     color: inherit;
     text-decoration: none;
-    background: #eaf3ff;
-    box-shadow: 0 14px 36px rgba(34, 66, 116, .06);
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(34, 66, 116, .05);
     transition: transform .2s ease, box-shadow .2s ease;
 }
 
 .contact-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 42px rgba(34, 66, 116, .12);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(34, 66, 116, .10);
 }
 
 .contact-card-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 10px;
     object-fit: cover;
 }
 
 .contact-card-label {
-    margin-top: 18px;
-    color: #8492a5;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    display: none;
 }
 
 .contact-card strong {
-    margin-top: 4px;
+    margin: 0;
     color: #243f63;
-    font-size: 14px;
+    font-size: 12px;
     overflow-wrap: anywhere;
 }
 
 .contact-card small {
-    margin-top: 5px;
-    color: #8795a8;
-    font-size: 11px;
+    display: none;
+}
+
+.contact-card:first-child {
+    border-color: #c99a52;
+    color: #171512;
+    background: #c99a52;
+}
+
+.contact-card:first-child strong {
+    color: #171512;
 }
 
 .social-showcase {
@@ -3359,7 +3922,7 @@ body.catalog-page .catalog-heading p {
     }
 
     .contact-card {
-        min-height: 170px;
+        min-height: 56px;
     }
 
     .detail-gallery {

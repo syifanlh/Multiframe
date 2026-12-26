@@ -128,6 +128,95 @@ if (bookingPackage && bookingPrice) {
     });
 }
 
+const sopModal = document.querySelector("#booking-sop-modal");
+const sopOpen = document.querySelector("#booking-sop-open");
+const sopConfirm = document.querySelector("#booking-sop-confirm");
+const bookingSubmit = document.querySelector("#booking-submit");
+const bookingSubmitWrap = document.querySelector("#booking-submit-wrap");
+
+const supabaseConfig = window.MULTIFRAME_SUPABASE_CONFIG;
+const SUPABASE_URL = supabaseConfig ? supabaseConfig.url : "";
+const SUPABASE_ANON_KEY = supabaseConfig ? supabaseConfig.publishableKey : "";
+const bookingSupabase = typeof supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY
+    ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+async function loadBookedSchedule() {
+    const tbody = document.getElementById("booked-schedule-list");
+    if (!tbody || !bookingSupabase) return;
+
+    const { data, error } = await bookingSupabase.rpc("get_booked_schedule");
+    if (error) {
+        console.error("Gagal memuat jadwal:", error);
+        tbody.innerHTML = '<tr><td colspan="3" class="booked-schedule-empty" style="color:#b91c1c;">Gagal memuat jadwal studio.</td></tr>';
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="booked-schedule-empty" style="color:#23845b;">Semua jadwal masih kosong! Silakan pilih tanggal yang kamu mau.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = data.map(function(item) {
+        const tgl = new Date(item.tanggal + "T12:00:00").toLocaleDateString("id-ID", {
+            weekday: "long", day: "numeric", month: "long", year: "numeric"
+        });
+        return `
+            <tr>
+                <td style="font-weight: 500;">${tgl}</td>
+                <td style="color: #52627a;">${item.waktu} WIB</td>
+                <td><span class="booked-badge">Booked</span></td>
+            </tr>
+        `;
+    }).join("");
+}
+
+document.addEventListener("DOMContentLoaded", loadBookedSchedule);
+
+function openSopModal() {
+    if (!sopModal) return;
+    sopModal.hidden = false;
+    document.body.classList.add("sop-modal-open");
+}
+
+function closeSopModal() {
+    if (!sopModal) return;
+    sopModal.hidden = true;
+    document.body.classList.remove("sop-modal-open");
+}
+
+if (sopOpen) sopOpen.addEventListener("click", openSopModal);
+if (bookingSubmitWrap) {
+    bookingSubmitWrap.addEventListener("click", function() {
+        if (bookingSubmit && bookingSubmit.disabled) {
+            openSopModal();
+            bookingSubmitWrap.classList.add("is-warning");
+            window.setTimeout(function() {
+                bookingSubmitWrap.classList.remove("is-warning");
+            }, 3000);
+        }
+    });
+}
+if (sopConfirm) {
+    sopConfirm.addEventListener("click", function() {
+        closeSopModal();
+        if (bookingSubmit) {
+            bookingSubmit.disabled = false;
+            bookingSubmit.textContent = "Kirim Booking ";
+            const arrow = document.createElement("span");
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+            bookingSubmit.appendChild(arrow);
+        }
+    });
+}
+document.querySelectorAll("[data-sop-close]").forEach(function(button) {
+    button.addEventListener("click", closeSopModal);
+});
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape" && sopModal && !sopModal.hidden) closeSopModal();
+});
+
 const requestedPackage = new URLSearchParams(window.location.search).get("package");
 if (requestedPackage && bookingPackage) {
     const packageName = decodeURIComponent(requestedPackage);
@@ -141,31 +230,74 @@ if (requestedPackage && bookingPackage) {
 }
 
 if (bookingForm) {
-    bookingForm.addEventListener("submit", function(event) {
+    bookingForm.addEventListener("submit", async function(event) {
         event.preventDefault();
+        if (bookingSubmit && bookingSubmit.disabled) {
+            openSopModal();
+            if (bookingMessage) {
+                bookingMessage.textContent = "Baca SOP dan konfirmasi terlebih dahulu sebelum mengirim booking.";
+                bookingMessage.hidden = false;
+                bookingMessage.dataset.state = "error";
+            }
+            return;
+        }
         const data = new FormData(bookingForm);
         const telegram = String(data.get("telegram") || "").trim();
         const isCustomTime = bookingTime && bookingTime.value === "custom";
         const waktu = isCustomTime
             ? data.get("waktu_mulai") + "-" + data.get("waktu_selesai")
-            : data.get("waktu");
-        const text = [
-            "Halo Admin Multiframe, saya ingin melakukan booking:",
-            "Nama: " + data.get("nama"),
-            "Prodi: " + data.get("prodi"),
-            "Semester: " + data.get("semester"),
-            "ID Telegram: " + telegram,
-            "Waktu: " + waktu,
-            "Tanggal: " + data.get("tanggal"),
-            "Hari: " + data.get("hari"),
-            "Paket: " + data.get("paket"),
-            "Jenis foto: " + data.get("jenis_foto"),
-            "Harga: " + data.get("harga")
-        ].join("\n");
+            : String(data.get("waktu") || "");
 
-        window.open("https://wa.me/6285732763562?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
-        bookingMessage.textContent = "Form booking sudah siap dikirim melalui WhatsApp.";
+        const selectedPackage = bookingPackage.options[bookingPackage.selectedIndex];
+        const hargaAngka = Number(selectedPackage ? selectedPackage.dataset.price || 0 : 0);
+
+        const newBooking = {
+            nama: String(data.get("nama") || "").trim(),
+            prodi: String(data.get("prodi") || "").trim(),
+            semester: String(data.get("semester") || ""),
+            telegram: telegram,
+            waktu: waktu,
+            tanggal: String(data.get("tanggal") || ""),
+            hari: String(data.get("hari") || ""),
+            paket: String(data.get("paket") || ""),
+            jenis_foto: String(data.get("jenis_foto") || ""),
+            harga: String(data.get("harga") || ""),
+            harga_angka: hargaAngka,
+            status: "Menunggu"
+        };
+
+        if (!bookingSupabase) {
+            bookingMessage.textContent = "Koneksi database Supabase belum siap.";
+            bookingMessage.hidden = false;
+            bookingMessage.dataset.state = "error";
+            return;
+        }
+
+        const originalText = bookingSubmit.innerHTML;
+        bookingSubmit.disabled = true;
+        bookingSubmit.textContent = "Menyimpan booking...";
+
+        const { error } = await bookingSupabase.from("bookings").insert([newBooking]);
+
+        bookingSubmit.disabled = false;
+        bookingSubmit.innerHTML = originalText;
+
+        if (error) {
+            console.error("Error insert booking:", error);
+            bookingMessage.textContent = "Gagal menyimpan booking: " + error.message;
+            bookingMessage.hidden = false;
+            bookingMessage.dataset.state = "error";
+            return;
+        }
+
+        bookingMessage.textContent = "Booking berhasil disimpan! Tim Multimedia UNIDA Putri akan segera mengonfirmasi melalui Telegram.";
         bookingMessage.hidden = false;
         bookingMessage.dataset.state = "success";
+
+        bookingForm.reset();
+        updateTimeOptions();
+        if (bookingDay) bookingDay.value = "";
+        if (bookingPrice) bookingPrice.value = "";
+        await loadBookedSchedule();
     });
 }

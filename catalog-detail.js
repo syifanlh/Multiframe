@@ -13,8 +13,7 @@ const catalogServices = {
         photos: [
             "foto/foto 3x4 1.jpg",
             "foto/foto 3x4 3.JPG",
-            "foto/3x4 3.JPG",
-            "foto/3x4 4.JPG"
+            "foto/3x4 3.JPG"
         ]
     },
     "foto-indoor": {

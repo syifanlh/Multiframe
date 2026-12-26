@@ -36,6 +36,15 @@
             <p>Lengkapi data berikut untuk membuat jadwal pemotretan.</p>
         </div>
 
+        <aside class="booking-sop-alert" aria-label="Peringatan SOP">
+            <div class="booking-sop-alert-icon" aria-hidden="true">i</div>
+            <div>
+                <strong>Harap baca SOP MultiFrame terlebih dahulu</strong>
+                <p>Pastikan Anda memahami ketentuan, jadwal, dan tata tertib sesi foto sebelum mengisi form.</p>
+            </div>
+            <button class="booking-sop-open" type="button" id="booking-sop-open">Baca SOP <span aria-hidden="true">↗</span></button>
+        </aside>
+
         <form class="booking-card" id="booking-form">
             <div class="booking-grid">
                 <label class="booking-field booking-field-wide">
@@ -123,9 +132,61 @@
                 </label>
             </div>
 
-            <button class="booking-submit" type="submit">Kirim Booking <span aria-hidden="true">→</span></button>
+            <div class="booking-submit-wrap" id="booking-submit-wrap">
+                <button class="booking-submit" id="booking-submit" type="submit" disabled>Kirim Booking <span aria-hidden="true">→</span></button>
+                <div class="booking-submit-tooltip" id="booking-submit-tooltip" role="tooltip">Baca dan konfirmasi SOP MultiFrame terlebih dahulu</div>
+            </div>
             <p class="booking-message" id="booking-message" role="status" aria-live="polite" hidden></p>
         </form>
+
+        <section class="booked-schedule-card" aria-label="Jadwal studio yang sudah terbooking">
+            <div class="booked-schedule-head">
+                <div>
+                    <span class="booking-eyebrow">JADWAL TERISI</span>
+                    <h2>Jadwal Studio yang Sudah Terbooking</h2>
+                </div>
+                <p>Pastikan kamu tidak memilih tanggal dan jam yang sama dengan daftar di bawah ini.</p>
+            </div>
+            <div class="booked-schedule-wrap">
+                <table class="booked-schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Waktu</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booked-schedule-list">
+                        <tr>
+                            <td colspan="3" class="booked-schedule-empty">Memuat jadwal studio...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="booking-sop-modal" id="booking-sop-modal" hidden>
+            <button class="booking-sop-backdrop" type="button" data-sop-close aria-label="Tutup SOP"></button>
+            <section class="booking-sop-panel" role="dialog" aria-modal="true" aria-labelledby="booking-sop-title">
+                <header class="booking-sop-head">
+                    <div>
+                        <span>SOP RESERVASI</span>
+                        <h2 id="booking-sop-title">Panduan Pemesanan MultiFrame</h2>
+                    </div>
+                    <button class="booking-sop-close" type="button" data-sop-close aria-label="Tutup SOP">×</button>
+                </header>
+                <div class="booking-sop-content">
+                    <article><span>01</span><div><strong>Pahami katalog &amp; pilih paket foto yang kamu inginkan</strong><p>Understand the catalog and choose your preferred photo package</p></div></article>
+                    <article><span>02</span><div><strong>Cek ketersediaan jadwal pada kalender studio di bawah ini</strong><p>Check the available dates on the studio booking calendar below</p></div></article>
+                    <article><span>03</span><div><strong>Isi dan kirim form booking sesuai jadwal yang tersedia</strong><p>Fill in and submit the booking form according to the available schedule</p></div></article>
+                    <article><span>04</span><div><strong>Tunggu konfirmasi booking dari tim Multimedia UNIDA Putri</strong><p>Wait for the booking confirmation from the Multimedia UNIDA Putri team</p></div></article>
+                </div>
+                <footer class="booking-sop-footer">
+                    <p><span aria-hidden="true">✓</span> Saya sudah memahami SOP pemesanan.</p>
+                    <button type="button" id="booking-sop-confirm">Mengerti &amp; lanjut isi form</button>
+                </footer>
+            </section>
+        </div>
     </main>
 
     <footer class="site-footer">
