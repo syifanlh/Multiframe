@@ -9,6 +9,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link) {
     });
 });
 
+
 const heroSlides = Array.from(document.querySelectorAll(".home .hero-slide"));
 const heroPhotoSequence = [
     "foto/halaman utama 1.png",
@@ -68,14 +69,14 @@ if (homeSection && !window.matchMedia("(prefers-reduced-motion: reduce)").matche
 }
 
 const revealTargets = document.querySelectorAll(
-    ".bestseller-heading, .bestseller-card, .page-heading, .gallery-card, .why-intro, .feature-item, .why-stat, .contact-card, .contact-note"
+    ".bestseller-heading, .bestseller-card, .page-heading, .gallery-card, .why-intro, .feature-item, .why-stat, .contact-card"
 );
 
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
     const revealOrderByGroup = new Map();
 
     revealTargets.forEach(function(element) {
-        const group = element.closest(".bestseller-grid, .gallery-row, .feature-strip, .why-stats, .contact-grid")
+        const group = element.closest(".bestseller-grid, .gallery-grid, .feature-strip, .why-stats, .contact-grid")
             || element.parentElement;
         const order = revealOrderByGroup.get(group) || 0;
         element.style.setProperty("--reveal-delay", Math.min(order, 4) * 70 + "ms");
@@ -106,6 +107,7 @@ const authDescription = document.querySelector("#auth-description");
 const authMessage = document.querySelector("#auth-message");
 const googleLoginButton = document.querySelector("#google-login-button");
 const loginButton = document.querySelector(".login-button");
+const heroAuthButton = document.querySelector(".hero-actions [data-auth-open]");
 const config = window.MULTIFRAME_SUPABASE_CONFIG;
 const supabaseLibrary = window.supabase;
 const adminEmail = "arsip@unida.gontor.ac.id";
@@ -132,16 +134,24 @@ function updateAuthControls(session) {
     if (!loginButton) return;
 
     const user = session && session.user;
+    const heroActions = heroAuthButton && heroAuthButton.closest(".hero-actions");
 
     if (!user) {
         loginButton.hidden = false;
         loginButton.disabled = false;
-        loginButton.textContent = "Log In";
+        loginButton.textContent = "Masuk";
         loginButton.dataset.authOpen = "login";
+        delete loginButton.dataset.bookingOpen;
+        if (heroActions) heroActions.hidden = false;
         return;
     }
 
-    loginButton.hidden = true;
+    loginButton.hidden = false;
+    loginButton.disabled = false;
+    loginButton.textContent = "Pesan Sekarang";
+    delete loginButton.dataset.authOpen;
+    loginButton.dataset.bookingOpen = "catalog";
+    if (heroActions) heroActions.hidden = true;
 }
 
 function showAuthPage() {
@@ -162,6 +172,13 @@ function showAuthPage() {
 }
 
 document.addEventListener("click", function(event) {
+    const bookingButton = event.target.closest("[data-booking-open]");
+    if (bookingButton) {
+        event.preventDefault();
+        window.location.href = "booking.html";
+        return;
+    }
+
     const authButton = event.target.closest("[data-auth-open]");
     if (!authButton) return;
 

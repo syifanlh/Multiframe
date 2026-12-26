@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking | Multiframe.id</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=booking-form-1">
+</head>
+<body class="inner-page booking-page">
+    <header class="navbar">
+        <div class="brand">
+            <a class="brand-home-link" href="index.html" aria-label="Multiframe beranda"><img src="logo.png" alt="Logo Multimedia UNIDA Putri"></a>
+            <div class="brand-text"><strong>Multiframe</strong><span>Abadikan Momen Terbaikmu</span></div>
+        </div>
+        <div class="nav-right">
+            <nav class="nav-menu" aria-label="Navigasi utama">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="catalog.html">Catalog</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+            <div class="auth-actions" aria-label="Pilihan akun">
+                <button class="auth-button login-button" type="button" data-auth-open="login">Masuk</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="booking-main">
+        <div class="booking-heading">
+            <span class="booking-eyebrow">RESERVASI SESI FOTO</span>
+            <h1>Form Pemesanan</h1>
+            <p>Lengkapi data berikut untuk membuat jadwal pemotretan.</p>
+        </div>
+
+        <form class="booking-card" id="booking-form">
+            <div class="booking-grid">
+                <label class="booking-field booking-field-wide">
+                    <span>Nama</span>
+                    <input type="text" name="nama" autocomplete="name" placeholder="Masukkan nama lengkap" required>
+                </label>
+
+                <label class="booking-field">
+                    <span>Prodi</span>
+                    <input type="text" name="prodi" placeholder="Contoh: Pendidikan Bahasa Inggris" required>
+                </label>
+
+                <label class="booking-field">
+                    <span>Semester</span>
+                    <select name="semester" required>
+                        <option value="" selected disabled>Pilih semester</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </label>
+
+                <label class="booking-field">
+                    <span>ID Telegram</span>
+                    <input type="text" name="telegram" placeholder="@username" required>
+                </label>
+
+                <label class="booking-field">
+                    <span>Waktu</span>
+                    <select name="waktu" id="booking-time" required>
+                        <option value="" selected disabled>Pilih waktu</option>
+                    </select>
+                </label>
+
+                <label class="booking-field" id="custom-time-field" hidden>
+                    <span>Waktu Mulai</span>
+                    <input type="time" name="waktu_mulai" id="custom-time-start" min="09:00" max="22:00" step="1800">
+                </label>
+
+                <label class="booking-field" id="custom-time-end-field" hidden>
+                    <span>Waktu Selesai</span>
+                    <input type="time" name="waktu_selesai" id="custom-time-end" min="09:30" max="22:00" step="1800">
+                </label>
+
+
+                <label class="booking-field">
+                    <span>Tanggal</span>
+                    <input type="date" name="tanggal" id="booking-date" required>
+                </label>
+
+                <label class="booking-field">
+                    <span>Hari</span>
+                    <input type="text" name="hari" id="booking-day" placeholder="Dipilih otomatis" readonly>
+                </label>
+
+                <label class="booking-field booking-field-wide">
+                    <span>Opsi Paket Foto</span>
+                    <select name="paket" id="booking-package" required>
+                        <option value="" selected disabled>Pilih paket foto</option>
+                        <option value="Foto 3x4" data-price="15000">Foto 3x4</option>
+                        <option value="Foto Indoor" data-price="15000">Foto Indoor</option>
+                        <option value="Foto Outdoor" data-price="50000">Foto Outdoor</option>
+                        <option value="Foto Strobist" data-price="15000">Foto Strobist</option>
+                        <option value="Foto Wisuda" data-price="20000">Foto Wisuda</option>
+                    </select>
+                </label>
+
+                <label class="booking-field booking-field-wide">
+                    <span>Keterangan Orang yang Foto</span>
+                    <select name="jenis_foto" required>
+                        <option value="" selected disabled>Pilih jenis foto</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Group">Group</option>
+                    </select>
+                </label>
+
+                <label class="booking-field booking-field-wide">
+                    <span>Harga</span>
+                    <input type="text" name="harga" id="booking-price" placeholder="Pilih paket untuk melihat harga" readonly>
+                </label>
+            </div>
+
+            <button class="booking-submit" type="submit">Kirim Booking <span aria-hidden="true">→</span></button>
+            <p class="booking-message" id="booking-message" role="status" aria-live="polite" hidden></p>
+        </form>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="footer-intro"><a class="footer-brand" href="index.html">Multiframe.id</a><p>Studio multimedia untuk mengabadikan momen terbaik bersama tim Multimedia UNIDA Putri.</p></div>
+            <div class="footer-location"><h2 class="footer-column-title">Kontak</h2><address class="footer-address"><span>Studio Multimedia Beirut 105</span></address><div class="footer-contact-list"><a href="https://wa.me/6285732763562" target="_blank" rel="noopener noreferrer"><span>WhatsApp · +62 857-3276-3562</span></a><a href="https://t.me/Multimediaunidaputri" target="_blank" rel="noopener noreferrer"><span>Telegram · @Multimediaunidaputri</span></a><a href="https://instagram.com/multiframe.id" target="_blank" rel="noopener noreferrer"><span>Instagram · @multiframe.id</span></a></div></div>
+            <div class="footer-links"><h2 class="footer-column-title">Tautan Cepat</h2><nav class="footer-quick-links" aria-label="Tautan cepat"><a href="index.html">Beranda</a><a href="about.html">Tentang Kami</a><a href="catalog.html">Katalog</a><a href="gallery.html">Galeri</a><a href="contact.html">Kontak</a></nav></div>
+        </div>
+        <div class="footer-bottom"><span>© 2026 Multiframe.id · Multimedia UNIDA Putri</span><span>Abadikan Momen Terbaikmu</span></div>
+    </footer>
+
+    <script src="supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="booking.js"></script>
+    <script src="script.js?v=booking-form-1"></script>
+</body>
+</html>

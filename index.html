@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=about-collage-layout-10">
+    <link rel="stylesheet" href="style.css?v=separate-pages-1">
 </head>
 
 <body class="landing-page">
@@ -21,13 +21,13 @@
 
         <div class="brand">
 
-            <img src="logo.png" alt="Logo Multimedia UNIDA Putri">
+            <a class="brand-home-link" href="index.html" aria-label="Multiframe beranda"><img src="logo.png" alt="Logo Multimedia UNIDA Putri"></a>
 
             <div class="brand-text">
 
                 <strong>Multiframe</strong>
 
-                <span>Capture Your Best Moments</span>
+                <span>Abadikan Momen Terbaikmu</span>
 
             </div>
 
@@ -38,21 +38,21 @@
 
             <nav class="nav-menu">
 
-                 <a class="active" href="#home">Home</a>
+                 <a class="active" href="index.html">Home</a>
 
-                 <a href="#about">About</a>
+                 <a href="about.html">About</a>
 
-                 <a href="#catalog">Catalog</a>
+                 <a href="catalog.html">Catalog</a>
 
-                 <a href="#gallery">Gallery</a>
+                 <a href="gallery.html">Gallery</a>
 
-                 <a href="#contact">Contact</a>
+                 <a href="contact.html">Contact</a>
 
             </nav>
 
-            <div class="auth-actions" aria-label="Account options">
+            <div class="auth-actions" aria-label="Pilihan akun">
                 <button class="auth-button login-button" type="button" data-auth-open="login">
-                    Log In
+                    Masuk
                 </button>
 
             </div>
@@ -88,7 +88,7 @@
 
                 <div class="hero-actions">
                     <button class="hero-button secondary-button" type="button" data-auth-open="login">
-                        Book Now <span aria-hidden="true">→</span>
+                        Pesan Sekarang <span aria-hidden="true">→</span>
                     </button>
                 </div>
 
@@ -195,113 +195,64 @@
 
     <section class="bestseller-section" id="catalog" aria-labelledby="catalog-title">
         <div class="bestseller-heading">
-            <h2 id="catalog-title">Our Best Seller</h2>
-            <a href="#catalog-items">Lihat lainnya <span aria-hidden="true">→</span></a>
+            <h2 id="catalog-title">Catalog</h2>
+            <a href="catalog.html">Lihat detailnya <span aria-hidden="true">→</span></a>
         </div>
         <div class="bestseller-carousel">
             <div class="bestseller-grid" id="catalog-items" role="region" aria-label="Katalog foto, geser ke samping untuk melihat semua layanan" tabindex="0">
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/formal_photo.jpg" alt="Contoh foto formal untuk foto 3x4">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Foto 3x4</h3>
-                        <span>Harga</span>
-                        <p>Rp 15.000</p>
-                    </div>
-                </article>
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/indoor-photo.jpg" alt="Sesi foto studio indoor bersama">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Foto Studio Indoor</h3>
-                        <span>Harga</span>
-                        <p>Rp 60.000</p>
-                    </div>
-                </article>
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/Galery 2.JPG" alt="Sesi foto outdoor Multimedia UNIDA Putri">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Foto Studio Outdoor</h3>
-                        <span>Harga</span>
-                        <p>Rp 50.000</p>
-                    </div>
-                </article>
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/strobist-photo.jpg" alt="Contoh pemotretan dengan pencahayaan strobist">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Foto Strobist</h3>
-                        <span>Harga</span>
-                        <p>Rp 50.000</p>
-                    </div>
-                </article>
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/outdoor-photo.jpg" alt="Contoh sesi foto personal outdoor">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Foto Personal</h3>
-                        <span>Harga</span>
-                        <p>Rp 20.000</p>
-                    </div>
-                </article>
-                <article class="bestseller-card">
-                    <div class="bestseller-image">
-                        <img src="foto/foto kamera.jpg" alt="Kamera untuk sesi self foto">
-                    </div>
-                    <div class="bestseller-content">
-                        <h3>Self Foto</h3>
-                        <span>Harga</span>
-                        <p>Rp 40.000</p>
-                    </div>
-                </article>
+                <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-3x4" aria-label="Lihat detail Foto 3x4">
+                    <div class="bestseller-image"><img src="foto/foto 3x4 1.jpg" alt="Contoh foto 3x4"></div>
+                    <div class="bestseller-content"><h3>Foto 3x4</h3><span>Harga</span><p>Rp 15.000</p></div>
+                </a>
+                <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-indoor" aria-label="Lihat detail Foto Indoor">
+                    <div class="bestseller-image"><img src="foto/foto group 3.jpg" alt="Foto grup di studio indoor"></div>
+                    <div class="bestseller-content"><h3>Foto Indoor</h3><span>Harga</span><p>Rp 15.000–60.000</p></div>
+                </a>
+                <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-outdoor" aria-label="Lihat detail Foto Outdoor">
+                    <div class="bestseller-image"><img src="foto/outdoor group 1.jpg" alt="Contoh foto grup di luar ruangan"></div>
+                    <div class="bestseller-content"><h3>Foto Outdoor</h3><span>Harga</span><p>Rp 50.000</p></div>
+                </a>
+                <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-strobist" aria-label="Lihat detail Foto Strobist">
+                    <div class="bestseller-image"><img src="foto/strobist 1.JPG" alt="Contoh sesi foto strobist"></div>
+                    <div class="bestseller-content"><h3>Foto Strobist</h3><span>Harga</span><p>Rp 15.000</p></div>
+                </a>
+                <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-personal" aria-label="Lihat detail Foto Wisuda">
+                   <div class="bestseller-image"><img src="foto/outdoor 2.jpg" alt="Contoh foto wisuda"></div>
+                   <div class="bestseller-content"><h3>Foto Wisuda</h3><span>Harga</span><p>Rp 20.000</p></div>
+                </a>
             </div>
         </div>
     </section>
 
     <section class="page-main" id="gallery">
-        <header class="page-heading">
+        <header class="page-heading gallery-heading">
             <span class="page-eyebrow">CERITA DALAM SETIAP BINGKAI</span>
-            <h2>Gallery <em>MultiFrame</em></h2>
-            <p>Beberapa momen dan karya yang diabadikan bersama tim Multimedia UNIDA Putri.</p>
+            <h2>Galeri <em>MultiFrame</em></h2>
+            <p>Beberapa moment dan karya yang diabadikan bersama tim Multimedia UNIDA Putri.</p>
         </header>
         <div class="gallery-grid" role="group" aria-label="Galeri foto">
-            <div class="gallery-row gallery-portrait-row" role="group" aria-label="Foto portrait">
-                <figure class="gallery-card">
-                    <img src="foto/foto member.jpg" alt="Tim Multimedia UNIDA Putri bersama kamera">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/formal_photo.jpg" alt="Sesi foto formal">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/indoor-photo.jpg" alt="Sesi foto studio bersama">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/Galery 3.jpg" alt="Potret kelompok di studio">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/strobist-photo.jpg" alt="Sesi pemotretan dengan pencahayaan studio">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/outdoor-photo.jpg" alt="Dokumentasi kegiatan luar ruang">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/Galery 1.JPG" alt="Potret kegiatan Multimedia UNIDA Putri">
-                </figure>
-            </div>
-            <div class="gallery-row gallery-landscape-row" role="group" aria-label="Foto landscape">
-                <figure class="gallery-card">
-                    <img src="foto/Galery 2.JPG" alt="Dokumentasi tim di lingkungan kampus">
-                </figure>
-                <figure class="gallery-card">
-                    <img src="foto/foto team.JPG" alt="Anggota tim membawa kamera">
-                </figure>
-            </div>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/foto 3x4 1.jpg" alt="Foto 3x4 1"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/foto 3x4 3.JPG" alt="Foto 3x4 3"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/3x4 3.JPG" alt="Foto 3x4 4"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/3x4 4.JPG" alt="Foto 3x4 5"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/foto group 1.jpg" alt="Foto grup 1"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/foto group 2.jpg" alt="Foto grup 2"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/foto group 4.jpg" alt="Foto grup 4"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/indoor-photo.jpg" alt="Foto studio indoor"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/outdoor 1.jpg" alt="Foto outdoor 1"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/outdoor 3.jpg" alt="Foto outdoor 3"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/outdoor 4.jpg" alt="Foto outdoor 4"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/outdoor group 2.jpg" alt="Foto outdoor group 2"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/outdoor group 3.jpg" alt="Foto outdoor group 3"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/strobist 2.jpg" alt="Foto strobist 2"></figure>
+            <figure class="gallery-card gallery-card-portrait"><img src="foto/strobist 3.jpg" alt="Foto strobist 3"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 1.jpg" alt="Foto landscape 1"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 2.jpg" alt="Foto landscape 2"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 3.png" alt="Foto landscape 3"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 4.png" alt="Foto landscape 4"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 5.JPG" alt="Foto landscape 5"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto landscape 6.JPG" alt="Foto landscape 6"></figure>
+            <figure class="gallery-card gallery-card-landscape"><img src="foto/foto team 3.JPG" alt="Foto tim 3"></figure>
         </div>
     </section>
 
@@ -314,34 +265,23 @@
         <div class="contact-grid" aria-label="Kontak Multimedia UNIDA Putri">
             <a class="contact-card" href="https://wa.me/6285732763562" target="_blank" rel="noopener noreferrer">
                 <img class="contact-card-icon" src="foto/logo wa.jpg" alt="" aria-hidden="true">
-                <span class="contact-card-label">WhatsApp</span>
-                <strong>+62 857-3276-3562</strong>
-                <small>Chat tim kami</small>
+                <span class="contact-card-label">WhatsApp</span><strong>+62 857-3276-3562</strong><small>Chat tim kami</small>
             </a>
             <a class="contact-card" href="https://t.me/Multimediaunidaputri" target="_blank" rel="noopener noreferrer">
                 <img class="contact-card-icon" src="foto/logo telegram.jpg" alt="" aria-hidden="true">
-                <span class="contact-card-label">Telegram</span>
-                <strong>@Multimediaunidaputri</strong>
-                <small>Kirim pesan langsung</small>
+                <span class="contact-card-label">Telegram</span><strong>@Multimediaunidaputri</strong><small>Kirim pesan langsung</small>
             </a>
             <a class="contact-card" href="https://instagram.com/multiframe.id" target="_blank" rel="noopener noreferrer">
                 <img class="contact-card-icon" src="foto/logo ig.jpg" alt="" aria-hidden="true">
-                <span class="contact-card-label">Instagram</span>
-                <strong>@multiframe.id</strong>
-                <small>Lihat kabar terbaru kami</small>
+                <span class="contact-card-label">Instagram</span><strong>@multiframe.id</strong><small>Lihat kabar terbaru kami</small>
             </a>
-        </div>
-        <div class="contact-note">
-            <h3>Multimedia UNIDA Putri</h3>
-            <p>Tim kami siap membantu kebutuhan fotografi dan videografi kamu.</p>
-            <a class="hero-button primary-button" href="#catalog">Lihat katalog <span aria-hidden="true">→</span></a>
         </div>
     </section>
 
     <footer class="site-footer" aria-label="Informasi Multiframe.id">
         <div class="site-footer-inner">
             <div class="footer-intro">
-                <a class="footer-brand" href="#home">
+                <a class="footer-brand" href="index.html">
                     <img src="logo.png" alt="" aria-hidden="true">
                     <span>Multiframe.id</span>
                 </a>
@@ -374,19 +314,19 @@
             </div>
 
             <div class="footer-links">
-                <h2 class="footer-column-title">Quick Links</h2>
+                <h2 class="footer-column-title">Tautan Cepat</h2>
                 <nav class="footer-quick-links" aria-label="Tautan cepat">
-                    <a href="#home">Beranda</a>
-                    <a href="#about">Tentang Kami</a>
-                    <a href="#catalog">Layanan Studio</a>
-                    <a href="#gallery">Galeri</a>
-                    <a href="#contact">Kontak</a>
+                    <a href="index.html">Beranda</a>
+                    <a href="about.html">Tentang</a>
+                    <a href="catalog.html">Layanan Studio</a>
+                    <a href="gallery.html">Galeri</a>
+                    <a href="contact.html">Kontak</a>
                 </nav>
             </div>
         </div>
         <div class="footer-bottom">
             <span>© 2026 Multiframe.id · Multimedia UNIDA Putri</span>
-            <span>Capture Your Best Moments</span>
+            <span>Abadikan Momen Terbaikmu</span>
         </div>
     </footer>
 
@@ -394,7 +334,7 @@
 
         <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
 
-            <a class="auth-brand" href="#home" aria-label="Kembali ke beranda">
+            <a class="auth-brand" href="index.html" aria-label="Kembali ke beranda">
                 <img src="logo.png" alt="">
                 <span>Multiframe</span>
             </a>
@@ -425,7 +365,7 @@
 
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=scroll-pop-up-1"></script>
+    <script src="script.js?v=booking-nav-1"></script>
 
 </body>
 </html>
