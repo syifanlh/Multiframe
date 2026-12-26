@@ -3385,7 +3385,8 @@ body.sop-modal-open {
 
 .contact-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 343px));
+    justify-content: center;
     gap: 18px;
     max-width: 860px;
     margin: 0 auto;
@@ -3459,6 +3460,14 @@ body.sop-modal-open {
     color: #172d4d;
     font-size: clamp(28px, 4vw, 44px);
     letter-spacing: -.05em;
+}
+
+.social-showcase-heading h2 em {
+    color: #3867bd;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 1.25em;
+    font-style: italic;
+    font-weight: 600;
 }
 
 .instagram-post-grid {
