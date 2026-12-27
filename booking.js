@@ -128,6 +128,59 @@ if (bookingPackage && bookingPrice) {
     });
 }
 
+const requestedPackage = new URLSearchParams(window.location.search).get("package");
+
+async function loadPackageOptions() {
+    if (!bookingPackage) return;
+    try {
+        const packages = await window.MultiFramePackageService.list();
+        const previousValue = bookingPackage.value;
+        bookingPackage.textContent = "";
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        placeholder.textContent = packages.length ? "Pilih paket foto" : "Belum ada paket tersedia";
+        bookingPackage.appendChild(placeholder);
+
+        packages.forEach(function(item) {
+            const option = document.createElement("option");
+            option.value = item.slug;
+            option.dataset.price = item.price_amount || 0;
+            option.textContent = item.name;
+            bookingPackage.appendChild(option);
+        });
+        bookingPackage.disabled = packages.length === 0;
+
+        const selectedOption = Array.from(bookingPackage.options).find(function(option) {
+            return option.value === previousValue ||
+                option.value === requestedPackage ||
+                option.textContent === requestedPackage;
+        });
+        if (selectedOption) {
+            selectedOption.selected = true;
+            bookingPackage.dispatchEvent(new Event("change"));
+        } else if (bookingPrice) {
+            bookingPrice.value = "";
+        }
+    } catch (error) {
+        console.error("Gagal memuat paket booking:", error);
+        bookingPackage.textContent = "";
+        const errorOption = document.createElement("option");
+        errorOption.value = "";
+        errorOption.disabled = true;
+        errorOption.selected = true;
+        errorOption.textContent = "Paket tidak dapat dimuat";
+        bookingPackage.appendChild(errorOption);
+        bookingPackage.disabled = true;
+    }
+}
+
+if (bookingPackage && window.MultiFramePackageService) {
+    loadPackageOptions();
+    window.MultiFramePackageService.subscribe(loadPackageOptions);
+}
+
 const sopModal = document.querySelector("#booking-sop-modal");
 const sopOpen = document.querySelector("#booking-sop-open");
 const sopConfirm = document.querySelector("#booking-sop-confirm");
@@ -217,18 +270,6 @@ document.addEventListener("keydown", function(event) {
     if (event.key === "Escape" && sopModal && !sopModal.hidden) closeSopModal();
 });
 
-const requestedPackage = new URLSearchParams(window.location.search).get("package");
-if (requestedPackage && bookingPackage) {
-    const packageName = decodeURIComponent(requestedPackage);
-    const matchingOption = Array.from(bookingPackage.options).find(function(option) {
-        return option.value === packageName;
-    });
-    if (matchingOption) {
-        bookingPackage.value = packageName;
-        bookingPackage.dispatchEvent(new Event("change"));
-    }
-}
-
 if (bookingForm) {
     bookingForm.addEventListener("submit", async function(event) {
         event.preventDefault();
@@ -259,7 +300,7 @@ if (bookingForm) {
             waktu: waktu,
             tanggal: String(data.get("tanggal") || ""),
             hari: String(data.get("hari") || ""),
-            paket: String(data.get("paket") || ""),
+            paket: String(selectedPackage ? selectedPackage.textContent : ""),
             jenis_foto: String(data.get("jenis_foto") || ""),
             harga: String(data.get("harga") || ""),
             harga_angka: hargaAngka,

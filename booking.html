@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=booking-form-1">
+    <link rel="stylesheet" href="style.css?v=packages-1">
 </head>
 <body class="inner-page booking-page">
     <header class="navbar">
@@ -109,11 +109,6 @@
                     <span>Opsi Paket Foto</span>
                     <select name="paket" id="booking-package" required>
                         <option value="" selected disabled>Pilih paket foto</option>
-                        <option value="Foto 3x4" data-price="15000">Foto 3x4</option>
-                        <option value="Foto Indoor" data-price="15000">Foto Indoor</option>
-                        <option value="Foto Outdoor" data-price="50000">Foto Outdoor</option>
-                        <option value="Foto Strobist" data-price="15000">Foto Strobist</option>
-                        <option value="Foto Wisuda" data-price="20000">Foto Wisuda</option>
                     </select>
                 </label>
 
@@ -200,7 +195,8 @@
 
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="booking.js"></script>
+    <script src="package-service.js"></script>
+    <script src="booking.js?v=packages-1"></script>
     <script src="script.js?v=booking-form-1"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=separate-pages-1">
+    <link rel="stylesheet" href="style.css?v=packages-1">
 </head>
 <body class="inner-page catalog-page">
     <header class="navbar">
@@ -32,33 +32,7 @@
                 <p class="catalog-heading-description">Mulai dari 3x4 hingga wisuda, pilih paket yang paling pas untuk cerita terbaikmu bersama <strong>MultiFrame</strong>.</p>
             </header>
             <div class="bestseller-carousel">
-                <div class="bestseller-grid" role="region" aria-label="Katalog foto, geser ke samping untuk melihat semua layanan" tabindex="0">
-                    <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-3x4" aria-label="Lihat detail Foto 3x4">
-                        <span class="catalog-card-number">01</span>
-                        <div class="bestseller-image"><img src="foto/foto 3x4 1.jpg" alt="Contoh foto 3x4"></div>
-                        <div class="bestseller-content"><span class="catalog-card-kicker">Paket Cepat</span><h2>Foto 3x4</h2><p>Rp 15.000</p><span class="catalog-card-action">Lihat paket <b aria-hidden="true">→</b></span></div>
-                    </a>
-                    <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-indoor" aria-label="Lihat detail Foto Indoor">
-                        <span class="catalog-card-number">02</span>
-                        <div class="bestseller-image"><img src="foto/foto group 3.jpg" alt="Foto grup di studio indoor"></div>
-                        <div class="bestseller-content"><span class="catalog-card-kicker">Studio</span><h2>Foto Indoor</h2><p>Rp 15.000–60.000</p><span class="catalog-card-action">Lihat paket <b aria-hidden="true">→</b></span></div>
-                    </a>
-                    <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-outdoor" aria-label="Lihat detail Foto Outdoor">
-                        <span class="catalog-card-number">03</span>
-                        <div class="bestseller-image"><img src="foto/outdoor group 1.jpg" alt="Contoh foto grup di luar ruangan"></div>
-                        <div class="bestseller-content"><span class="catalog-card-kicker">Outdoor</span><h2>Foto Outdoor</h2><p>Rp 50.000</p><span class="catalog-card-action">Lihat paket <b aria-hidden="true">→</b></span></div>
-                    </a>
-                    <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-strobist" aria-label="Lihat detail Foto Strobist">
-                        <span class="catalog-card-number">04</span>
-                        <div class="bestseller-image"><img src="foto/strobist 1.JPG" alt="Contoh sesi foto strobist"></div>
-                        <div class="bestseller-content"><span class="catalog-card-kicker">Creative</span><h2>Foto Strobist</h2><p>Rp 15.000</p><span class="catalog-card-action">Lihat paket <b aria-hidden="true">→</b></span></div>
-                    </a>
-                    <a class="bestseller-card bestseller-card-portrait" href="catalog-detail.html?service=foto-personal" aria-label="Lihat detail Foto Wisuda">
-                        <span class="catalog-card-number">05</span>
-                        <div class="bestseller-image"><img src="foto/outdoor 2.jpg" alt="Contoh foto wisuda"></div>
-                        <div class="bestseller-content"><span class="catalog-card-kicker">Wisuda</span><h2>Foto Wisuda</h2><p>Rp 20.000</p><span class="catalog-card-action">Lihat paket <b aria-hidden="true">→</b></span></div>
-                    </a>
-                </div>
+                <div class="bestseller-grid" id="catalog-items" role="region" aria-label="Katalog foto, geser ke samping untuk melihat semua layanan" tabindex="0"></div>
             </div>
         </section>
     </main>
@@ -71,6 +45,6 @@
         </div>
         <div class="footer-bottom"><span>© 2026 Multiframe.id · Multimedia UNIDA Putri</span><span>Abadikan Momen Terbaikmu</span></div>
     </footer>
-    <script src="supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js?v=booking-nav-1"></script>
+    <script src="supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="package-service.js"></script><script src="catalog-packages.js"></script><script src="script.js?v=booking-nav-1"></script>
 </body>
 </html>
