@@ -9,6 +9,11 @@ const customTimeField = document.querySelector("#custom-time-field");
 const customTimeEndField = document.querySelector("#custom-time-end-field");
 const customTimeStart = document.querySelector("#custom-time-start");
 const customTimeEnd = document.querySelector("#custom-time-end");
+const bookingStatusForm = document.querySelector("#booking-status-form");
+const bookingStatusInput = document.querySelector("#booking-status-lookup");
+const bookingStatusSubmit = document.querySelector("#booking-status-submit");
+const bookingStatusMessage = document.querySelector("#booking-status-message");
+const bookingStatusResult = document.querySelector("#booking-status-result");
 
 const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
@@ -193,6 +198,103 @@ const SUPABASE_ANON_KEY = supabaseConfig ? supabaseConfig.publishableKey : "";
 const bookingSupabase = typeof supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY
     ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+
+function formatBookingStatusCode(id) {
+    return "MF-" + String(id).padStart(4, "0");
+}
+
+function showBookingStatusMessage(message, state) {
+    bookingStatusMessage.textContent = message;
+    bookingStatusMessage.dataset.state = state;
+    bookingStatusMessage.hidden = false;
+}
+
+function displayBookingStatus(booking) {
+    const date = booking.tanggal
+        ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+            .format(new Date(booking.tanggal + "T12:00:00"))
+        : "-";
+    const price = booking.harga || (booking.harga_angka !== null && booking.harga_angka !== undefined
+        ? "Rp " + Number(booking.harga_angka).toLocaleString("id-ID")
+        : "—");
+    const status = booking.status || "Menunggu";
+    const statusClasses = {
+        Menunggu: "booking-status-pending",
+        Dikonfirmasi: "booking-status-confirmed",
+        Diproses: "booking-status-processing",
+        Selesai: "booking-status-done"
+    };
+
+    document.getElementById("booking-status-code").textContent = formatBookingStatusCode(booking.id);
+    document.getElementById("booking-status-name").textContent = booking.nama || "Tanpa Nama";
+    document.getElementById("booking-status-package").textContent = booking.paket || "-";
+    document.getElementById("booking-status-date").textContent = date;
+    document.getElementById("booking-status-time").textContent = booking.waktu || "-";
+    document.getElementById("booking-status-price").textContent = price;
+
+    const statusBadge = document.getElementById("booking-status-badge");
+    statusBadge.textContent = status;
+    statusBadge.className = "booking-status-badge " + (statusClasses[status] || "booking-status-pending");
+    bookingStatusResult.hidden = false;
+}
+
+if (bookingStatusForm) {
+    bookingStatusForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        bookingStatusResult.hidden = true;
+
+        if (!bookingSupabase) {
+            showBookingStatusMessage("Koneksi ke database belum tersedia. Silakan coba lagi nanti.", "error");
+            return;
+        }
+
+        const identifier = bookingStatusInput.value.trim();
+        const codeMatch = identifier.match(/^#?MF-([A-Za-z0-9_-]+)$/i);
+        const username = identifier.replace(/^@/, "");
+        if (!codeMatch && !/^[A-Za-z0-9_]{5,32}$/.test(username)) {
+            showBookingStatusMessage("Masukkan kode booking atau ID Telegram yang valid.", "error");
+            return;
+        }
+
+        const originalButtonText = bookingStatusSubmit.textContent;
+        bookingStatusSubmit.disabled = true;
+        bookingStatusSubmit.textContent = "Memeriksa...";
+        showBookingStatusMessage("Sedang memeriksa status booking...", "pending");
+
+        try {
+            let query = bookingSupabase
+                .from("bookings")
+                .select("id, nama, paket, tanggal, waktu, harga, harga_angka, status");
+
+            if (codeMatch) {
+                query = query.eq("id", codeMatch[1]).maybeSingle();
+            } else {
+                query = query
+                    .in("telegram", [username, "@" + username])
+                    .order("id", { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+            }
+
+            const { data, error } = await query;
+            if (error) throw error;
+
+            if (!data) {
+                showBookingStatusMessage("Booking tidak ditemukan. Periksa kembali kode booking atau ID Telegram.", "error");
+                return;
+            }
+
+            displayBookingStatus(data);
+            bookingStatusMessage.hidden = true;
+        } catch (error) {
+            console.error("Gagal memeriksa status booking:", error);
+            showBookingStatusMessage("Status booking tidak dapat dimuat. Silakan coba lagi.", "error");
+        } finally {
+            bookingStatusSubmit.disabled = false;
+            bookingStatusSubmit.textContent = originalButtonText;
+        }
+    });
+}
 
 async function loadBookedSchedule() {
     const tbody = document.getElementById("booked-schedule-list");

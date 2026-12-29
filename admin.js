@@ -17,9 +17,18 @@
     const packageRows = document.getElementById("package-rows");
     const packageModal = document.getElementById("package-modal");
     const packageForm = document.getElementById("package-form");
+    const packagePhotos = document.getElementById("package-photos");
+    const packagePhotoPreview = document.getElementById("package-photo-preview");
+    const packagePhotoUpload = document.getElementById("package-photo-upload");
+    const bookingDetailModal = document.getElementById("booking-detail-modal");
+    const bookingDetailStatus = document.getElementById("booking-detail-status");
+    const bookingDetailSaveButton = document.getElementById("booking-detail-save");
+    const bookingDetailTelegramLink = document.getElementById("booking-detail-telegram");
+    const bookingDetailReminderLink = document.getElementById("booking-detail-reminder");
     const toast = document.getElementById("toast");
     const notificationPopover = document.getElementById("notification-popover");
-    const notificationPage = document.getElementById("notifications");
+    const notificationDot = document.getElementById("notification-dot");
+    const notificationList = document.getElementById("notification-list");
     const ordersPage = document.getElementById("bookings");
     const packagesPage = document.getElementById("packages");
     const reportsPage = document.getElementById("reports");
@@ -35,6 +44,9 @@
     const scheduleList = document.getElementById("schedule-list");
     let toastTimer;
     let packagesCache = [];
+    let bookingsCache = [];
+    let selectedBooking = null;
+    let packagePhotoUploadInProgress = false;
 
     function redirectFromAdmin() {
         window.location.replace("index.html#login");
@@ -106,6 +118,10 @@
     // --- 2. LOAD DATA BOOKING DARI SUPABASE ---
     function formatCurrency(amount) {
         return "Rp " + amount.toLocaleString("id-ID");
+    }
+
+    function getBookingCode(item, index, total) {
+        return "MF-" + String(item.id || (total - index)).toString().padStart(4, "0");
     }
 
     function getBookingAmount(item) {
@@ -198,7 +214,7 @@
             const emptyRow = document.createElement("tr");
             const emptyCell = document.createElement("td");
             emptyCell.className = "package-empty";
-            emptyCell.colSpan = 4;
+            emptyCell.colSpan = 5;
             emptyCell.textContent = "Belum ada paket. Tambahkan paket pertama.";
             emptyRow.appendChild(emptyCell);
             packageRows.appendChild(emptyRow);
@@ -207,6 +223,18 @@
 
         packages.forEach(function(item) {
             const row = document.createElement("tr");
+            const photoCell = document.createElement("td");
+            const coverPhoto = item.photos && item.photos[0] ? String(item.photos[0]).trim() : "";
+            if (coverPhoto) {
+                const thumbnail = document.createElement("img");
+                thumbnail.className = "package-cover-thumbnail";
+                thumbnail.src = coverPhoto;
+                thumbnail.alt = "Foto sampul " + item.name;
+                photoCell.appendChild(thumbnail);
+            } else {
+                photoCell.textContent = "-";
+            }
+            row.appendChild(photoCell);
             [item.name, item.category || "-", item.price_label || formatCurrency(item.price_amount || 0)].forEach(function(value) {
                 const cell = document.createElement("td");
                 cell.textContent = value;
@@ -231,7 +259,7 @@
     }
 
     async function loadPackagesFromSupabase() {
-        packageRows.innerHTML = '<tr><td colspan="4" class="package-empty">Memuat paket...</td></tr>';
+        packageRows.innerHTML = '<tr><td colspan="5" class="package-empty">Memuat paket...</td></tr>';
         try {
             const { data, error } = await supabaseClient
                 .from("packages")
@@ -248,7 +276,7 @@
             const errorRow = document.createElement("tr");
             const errorCell = document.createElement("td");
             errorCell.className = "package-empty package-error";
-            errorCell.colSpan = 4;
+            errorCell.colSpan = 5;
             errorCell.textContent = "Gagal memuat paket: " + error.message;
             errorRow.appendChild(errorCell);
             packageRows.appendChild(errorRow);
@@ -266,6 +294,25 @@
 
     function linesFromTextarea(value) {
         return value.split(/\r?\n/).map(function(line) { return line.trim(); }).filter(Boolean);
+    }
+
+    function renderPackagePhotoPreview() {
+        packagePhotoPreview.textContent = "";
+        linesFromTextarea(packagePhotos.value).forEach(function(photoPath, index) {
+            const thumbnail = document.createElement("div");
+            thumbnail.className = "package-photo-thumbnail";
+            const image = document.createElement("img");
+            image.src = photoPath;
+            image.alt = "Preview foto " + (index + 1);
+            const removeButton = document.createElement("button");
+            removeButton.className = "package-photo-remove";
+            removeButton.type = "button";
+            removeButton.dataset.removePackagePhoto = String(index);
+            removeButton.setAttribute("aria-label", "Hapus foto " + (index + 1));
+            removeButton.textContent = "×";
+            thumbnail.append(image, removeButton);
+            packagePhotoPreview.appendChild(thumbnail);
+        });
     }
 
     function showPackageForm(item) {
@@ -286,7 +333,8 @@
                 return [option.label || "", amount, option.duration || "", option.capacity || ""].join(" | ");
             }).join("\n")
             : "";
-        document.getElementById("package-photos").value = item ? (item.photos || []).join("\n") : "";
+        packagePhotos.value = item ? (item.photos || []).join("\n") : "";
+        renderPackagePhotoPreview();
         document.getElementById("package-modal-title").textContent = item ? "Edit paket" : "Tambah paket";
         document.getElementById("save-package-button").textContent = item ? "Simpan perubahan" : "Simpan paket";
         packageModal.hidden = false;
@@ -294,9 +342,82 @@
     }
 
     function closePackageForm() {
+        if (packagePhotoUploadInProgress) return;
         packageModal.hidden = true;
         packageForm.reset();
+        renderPackagePhotoPreview();
     }
+
+    packagePhotos.addEventListener("input", renderPackagePhotoPreview);
+    packagePhotoPreview.addEventListener("click", function(event) {
+        const removeButton = event.target.closest("[data-remove-package-photo]");
+        if (!removeButton) return;
+
+        const photoIndex = Number(removeButton.dataset.removePackagePhoto);
+        const photos = linesFromTextarea(packagePhotos.value);
+        if (!Number.isInteger(photoIndex) || photoIndex < 0 || photoIndex >= photos.length) return;
+        photos.splice(photoIndex, 1);
+        packagePhotos.value = photos.join("\n");
+        renderPackagePhotoPreview();
+    });
+    packagePhotoUpload.addEventListener("change", async function() {
+        const files = Array.from(packagePhotoUpload.files || []);
+        if (!files.length) return;
+
+        const saveButton = document.getElementById("save-package-button");
+        const closeButton = document.getElementById("package-modal-close");
+        const cancelButton = document.getElementById("package-modal-cancel");
+        const originalSaveLabel = saveButton.textContent;
+        let uploadedCount = 0;
+        packagePhotoUploadInProgress = true;
+        packagePhotoUpload.disabled = true;
+        saveButton.disabled = true;
+        saveButton.textContent = "Mengunggah foto...";
+        closeButton.disabled = true;
+        cancelButton.disabled = true;
+
+        try {
+            for (const file of files) {
+                if (file.type && !file.type.startsWith("image/")) {
+                    throw new Error("File " + file.name + " bukan gambar.");
+                }
+
+                const safeFileName = file.name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "foto";
+                const storagePath = "packages/" + Date.now() + "-" + window.crypto.randomUUID() + "-" + safeFileName;
+                const { data, error } = await supabaseClient
+                    .storage
+                    .from("package-photos")
+                    .upload(storagePath, file, { cacheControl: "3600", upsert: false });
+                if (error) throw error;
+
+                const publicUrl = supabaseClient.storage.from("package-photos").getPublicUrl(data.path).data.publicUrl;
+                if (!publicUrl || !publicUrl.startsWith("https://")) {
+                    throw new Error("URL publik foto HTTPS tidak tersedia.");
+                }
+
+                const photos = linesFromTextarea(packagePhotos.value);
+                photos.push(publicUrl);
+                packagePhotos.value = photos.join("\n");
+                renderPackagePhotoPreview();
+                uploadedCount += 1;
+            }
+            notify(uploadedCount + " foto berhasil diunggah.");
+        } catch (error) {
+            console.error("Gagal mengunggah foto paket:", error);
+            const errorMessage = error && error.message ? error.message : String(error);
+            notify("Gagal mengunggah foto: " + errorMessage + (uploadedCount
+                ? " " + uploadedCount + " foto yang berhasil diunggah tetap ditambahkan."
+                : ""));
+        } finally {
+            packagePhotoUploadInProgress = false;
+            packagePhotoUpload.disabled = false;
+            packagePhotoUpload.value = "";
+            saveButton.disabled = false;
+            saveButton.textContent = originalSaveLabel;
+            closeButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
 
     function getPriceOptions(value) {
         return linesFromTextarea(value).map(function(line, index) {
@@ -402,6 +523,51 @@
         }
     });
 
+    function renderBookingNotifications(bookings) {
+        const pendingBookings = bookings.map(function(item, index) {
+            return { item: item, index: index };
+        }).filter(function(entry) {
+            return (entry.item.status || "Menunggu") === "Menunggu";
+        }).slice(0, 5);
+
+        notificationDot.hidden = pendingBookings.length === 0;
+        notificationList.textContent = "";
+        if (pendingBookings.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "notification-empty";
+            emptyMessage.textContent = "Belum ada notifikasi baru";
+            notificationList.appendChild(emptyMessage);
+            return;
+        }
+
+        pendingBookings.forEach(function(entry) {
+            const item = entry.item;
+            const bookingLink = document.createElement("a");
+            bookingLink.className = "notification-item";
+            bookingLink.href = "#bookings";
+
+            const marker = document.createElement("span");
+            marker.setAttribute("aria-hidden", "true");
+            const details = document.createElement("span");
+            const customer = document.createElement("strong");
+            customer.textContent = item.nama || "Tanpa Nama";
+            const summary = document.createElement("p");
+            const date = item.tanggal
+                ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.tanggal + "T12:00:00"))
+                : "-";
+            summary.textContent =
+                "#" + getBookingCode(item, entry.index, bookings.length) + " · " +
+                (item.paket || item.jenis_foto || "Paket belum ditentukan") + " · " +
+                date + ", pukul " + (item.waktu || "-") + " WIB";
+
+            details.appendChild(customer);
+            details.appendChild(summary);
+            bookingLink.appendChild(marker);
+            bookingLink.appendChild(details);
+            notificationList.appendChild(bookingLink);
+        });
+    }
+
     async function loadBookingsFromSupabase() {
         updateSummary([]);
         renderTodaySchedule([]);
@@ -421,6 +587,8 @@
         rows.textContent = "";
 
         const bookings = data || [];
+        bookingsCache = bookings;
+        renderBookingNotifications(bookings);
         updateSummary(bookings);
         renderTodaySchedule(bookings);
 
@@ -444,7 +612,7 @@
             const dateValue = item.tanggal || "";
             const timeValue = item.waktu || "-";
             const priceText = item.harga || (item.harga_angka ? "Rp " + Number(item.harga_angka).toLocaleString("id-ID") : "—");
-            const code = "MF-" + String(item.id || (bookings.length - index)).toString().padStart(4, "0");
+            const code = getBookingCode(item, index, bookings.length);
 
             const formattedDate = dateValue
                 ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(dateValue + "T12:00:00"))
@@ -612,7 +780,7 @@
                 Diproses: "order-status-processing",
                 Selesai: "order-status-done"
             }[row.dataset.status] || "order-status-new";
-            const statusLabel = row.dataset.status === "Menunggu" ? "Baru" : row.dataset.status;
+            const statusLabel = row.dataset.status;
 
             const orderRow = document.createElement("tr");
             [
@@ -640,6 +808,7 @@
             action.className = "order-action";
             action.type = "button";
             action.dataset.orderCode = row.dataset.code;
+            action.dataset.orderId = row.dataset.id;
             action.dataset.orderAction = "details";
             action.textContent = "Detail →";
             actionCell.appendChild(action);
@@ -683,11 +852,8 @@
         document.getElementById("table-summary").textContent = "Menampilkan " + visible + " dari " + allRows.length + " booking";
         const pendingCount = allRows.filter(function(row) { return row.dataset.status === "Menunggu"; }).length;
         const pendingBadge = document.getElementById("pending-count");
-        const notificationBadge = document.getElementById("notification-count");
         pendingBadge.textContent = pendingCount;
         pendingBadge.hidden = pendingCount === 0;
-        notificationBadge.textContent = pendingCount;
-        notificationBadge.hidden = pendingCount === 0;
         renderOrders();
     }
 
@@ -698,12 +864,127 @@
     orderDateFrom.addEventListener("change", renderOrders);
     orderDateTo.addEventListener("change", renderOrders);
     document.getElementById("order-search-button").addEventListener("click", renderOrders);
+
+    function closeBookingDetailModal() {
+        bookingDetailModal.hidden = true;
+        selectedBooking = null;
+    }
+
+    function updateBookingTelegramLink(item, code, date, service, price) {
+        const telegramUsername = String(item.telegram || "").trim().replace(/^@/, "");
+        const hasValidTelegramUsername = /^[A-Za-z0-9_]{5,32}$/.test(telegramUsername);
+        bookingDetailTelegramLink.hidden = !hasValidTelegramUsername;
+        bookingDetailReminderLink.hidden = !hasValidTelegramUsername;
+
+        if (!hasValidTelegramUsername) {
+            bookingDetailTelegramLink.href = "#";
+            bookingDetailReminderLink.href = "#";
+            return;
+        }
+
+        const status = bookingDetailStatus.value || item.status || "Menunggu";
+        const name = item.nama || "Tanpa Nama";
+        const time = item.waktu || "-";
+        const packageName = item.paket || item.jenis_foto || "-";
+        const message =
+            "Halo Kak " + name + ", pesanan foto kamu di MultiFrame sudah kami " + status + " dengan detail berikut:\n" +
+            "- Kode Booking: " + code + "\n" +
+            "- Paket: " + packageName + "\n" +
+            "- Jadwal: " + date + ", pukul " + time + " WIB\n" +
+            "- Total: " + price + "\n\n" +
+            "Terima kasih!";
+
+        bookingDetailTelegramLink.href =
+            "https://t.me/" + telegramUsername + "?text=" + encodeURIComponent(message);
+
+        const reminderMessage =
+            "Halo Kak " + name + ", mengingatkan kembali jadwal sesi foto kamu di MultiFrame:\n" +
+            "- Kode Booking: " + code + "\n" +
+            "- Paket: " + (service || "-") + "\n" +
+            "- Jadwal: " + date + ", pukul " + time + " WIB\n\n" +
+            "Mohon hadir 10 menit sebelum jadwal ya. Sampai ketemu di studio!";
+        bookingDetailReminderLink.href =
+            "https://t.me/" + telegramUsername + "?text=" + encodeURIComponent(reminderMessage);
+    }
+
+    function openBookingDetailModal(item) {
+        selectedBooking = item;
+        const index = bookingsCache.indexOf(item);
+        const code = "#" + getBookingCode(item, index, bookingsCache.length);
+        const date = item.tanggal
+            ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(item.tanggal + "T12:00:00"))
+            : "-";
+        const contact = [
+            item.telegram ? "Telegram: " + item.telegram : "",
+            item.prodi ? "Prodi: " + item.prodi : ""
+        ].filter(Boolean).join(" · ") || "-";
+        const service = [item.paket, item.jenis_foto].filter(Boolean).join(" · ") || "-";
+        const price = item.harga || (item.harga_angka ? formatCurrency(Number(item.harga_angka)) : "—");
+
+        document.getElementById("booking-detail-code").textContent = code;
+        document.getElementById("booking-detail-name").textContent = item.nama || "Tanpa Nama";
+        document.getElementById("booking-detail-contact").textContent = contact;
+        document.getElementById("booking-detail-service").textContent = service;
+        document.getElementById("booking-detail-date").textContent = date;
+        document.getElementById("booking-detail-time").textContent = item.waktu || "-";
+        document.getElementById("booking-detail-price").textContent = price;
+        document.getElementById("booking-detail-current-status").textContent = item.status || "Menunggu";
+        bookingDetailStatus.value = item.status || "Menunggu";
+        updateBookingTelegramLink(item, code, date, service, price);
+        bookingDetailModal.hidden = false;
+        document.getElementById("booking-detail-close").focus();
+    }
+
+    bookingDetailStatus.addEventListener("change", function() {
+        if (!selectedBooking) return;
+
+        const index = bookingsCache.indexOf(selectedBooking);
+        const code = "#" + getBookingCode(selectedBooking, index, bookingsCache.length);
+        const date = selectedBooking.tanggal
+            ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(selectedBooking.tanggal + "T12:00:00"))
+            : "-";
+        const service = [selectedBooking.paket, selectedBooking.jenis_foto].filter(Boolean).join(" · ") || "-";
+        const price = selectedBooking.harga || (selectedBooking.harga_angka ? formatCurrency(Number(selectedBooking.harga_angka)) : "—");
+        updateBookingTelegramLink(selectedBooking, code, date, service, price);
+    });
+
     orderRows.addEventListener("click", function(event) {
         const action = event.target.closest("[data-order-action='details']");
         if (!action) return;
-        const sourceRow = rows.querySelector('tr[data-code="' + action.dataset.orderCode + '"]');
-        if (sourceRow) {
-            notify(sourceRow.dataset.name + " · " + sourceRow.dataset.service + " · " + sourceRow.dataset.status + " (" + sourceRow.dataset.telegram + ")");
+        const booking = bookingsCache.find(function(item) {
+            return String(item.id) === action.dataset.orderId;
+        });
+        if (booking) openBookingDetailModal(booking);
+    });
+    document.getElementById("booking-detail-close").addEventListener("click", closeBookingDetailModal);
+    document.getElementById("booking-detail-cancel").addEventListener("click", closeBookingDetailModal);
+    bookingDetailModal.addEventListener("click", function(event) {
+        if (event.target === bookingDetailModal) closeBookingDetailModal();
+    });
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !bookingDetailModal.hidden) closeBookingDetailModal();
+    });
+    bookingDetailSaveButton.addEventListener("click", async function() {
+        if (!selectedBooking) return;
+
+        const booking = selectedBooking;
+        const newStatus = bookingDetailStatus.value;
+        bookingDetailSaveButton.disabled = true;
+        try {
+            const { error } = await supabaseClient
+                .from("bookings")
+                .update({ status: newStatus })
+                .eq("id", booking.id);
+            if (error) throw error;
+
+            closeBookingDetailModal();
+            notify("Status pemesanan berhasil disimpan.");
+            await loadBookingsFromSupabase();
+        } catch (error) {
+            console.error("Gagal menyimpan status pemesanan:", error);
+            notify("Gagal menyimpan status: " + error.message);
+        } finally {
+            bookingDetailSaveButton.disabled = false;
         }
     });
 
@@ -738,18 +1019,9 @@
     }
     notificationButton.setAttribute("aria-expanded", "false");
     notificationButton.addEventListener("click", function() { toggleNotifications(notificationPopover.hidden); });
-    function markAllNotificationsRead() {
-        document.querySelectorAll(".activity-row[data-unread='true']").forEach(function(row) {
-            row.dataset.unread = "false";
-            row.classList.add("is-read");
-        });
-        document.getElementById("notification-dot").hidden = true;
-        document.getElementById("notification-count").hidden = true;
-        toggleNotifications(false);
-        notify("Semua notifikasi ditandai sudah dibaca.");
-    }
-    document.getElementById("mark-notifications-read").addEventListener("click", markAllNotificationsRead);
-    document.getElementById("mark-all-notifications-read").addEventListener("click", markAllNotificationsRead);
+    notificationList.addEventListener("click", function(event) {
+        if (event.target.closest('a[href="#bookings"]')) toggleNotifications(false);
+    });
     document.addEventListener("click", function(event) {
         if (!notificationPopover.hidden && !notificationPopover.contains(event.target) && !notificationButton.contains(event.target)) {
             toggleNotifications(false);
@@ -765,25 +1037,21 @@
         menuToggle.setAttribute("aria-expanded", String(open));
     }
     function showView(view) {
-        const isNotifications = view === "notifications";
         const isOrders = view === "bookings";
         const isPackages = view === "packages";
         const isReports = view === "reports";
-        notificationPage.hidden = !isNotifications;
         ordersPage.hidden = !isOrders;
         packagesPage.hidden = !isPackages;
         reportsPage.hidden = !isReports;
-        dashboardView.hidden = isNotifications || isOrders || isPackages || isReports;
-        breadcrumbTitle.textContent = isNotifications ? "Notifikasi" : isOrders ? "Pemesanan" : isPackages ? "Paket MultiFrame" : isReports ? "Laporan" : "Dashboard";
+        dashboardView.hidden = isOrders || isPackages || isReports;
+        breadcrumbTitle.textContent = isOrders ? "Pemesanan" : isPackages ? "Paket MultiFrame" : isReports ? "Laporan" : "Dashboard";
     }
     menuToggle.addEventListener("click", function() { toggleMenu(!sidebar.classList.contains("open")); });
     overlay.addEventListener("click", function() { toggleMenu(false); });
     sidebar.querySelectorAll(".side-link").forEach(function(link) {
         link.addEventListener("click", function() {
-            const isNotifications = link.hash === "#notifications";
             const view = link.hash.slice(1);
-            showView(isNotifications ? "notifications" : view === "bookings" || view === "packages" || view === "reports" ? view : "dashboard");
-            if (isNotifications) toggleNotifications(false);
+            showView(view === "bookings" || view === "packages" || view === "reports" ? view : "dashboard");
             if (link.hash) {
                 sidebar.querySelectorAll(".side-link").forEach(function(item) {
                     item.classList.remove("active");
@@ -798,17 +1066,16 @@
     function syncNavigationToHash() {
         const hash = window.location.hash || "#overview";
         const activeLink = sidebar.querySelector('.side-link[href="' + hash + '"]') || sidebar.querySelector('[href="#overview"]');
-        const isNotifications = hash === "#notifications";
         const isOrders = hash === "#bookings";
         const isPackages = hash === "#packages";
         const isReports = hash === "#reports";
-        showView(isNotifications ? "notifications" : isOrders ? "bookings" : isPackages ? "packages" : isReports ? "reports" : "dashboard");
+        showView(isOrders ? "bookings" : isPackages ? "packages" : isReports ? "reports" : "dashboard");
         sidebar.querySelectorAll(".side-link").forEach(function(link) {
             link.classList.toggle("active", link === activeLink);
             if (link === activeLink) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
-        if (!isNotifications) toggleNotifications(false);
+        toggleNotifications(false);
     }
     window.addEventListener("hashchange", syncNavigationToHash);
     syncNavigationToHash();

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=packages-1">
+    <link rel="stylesheet" href="style.css?v=booking-status-1">
 </head>
 <body class="inner-page booking-page">
     <header class="navbar">
@@ -134,6 +134,36 @@
             <p class="booking-message" id="booking-message" role="status" aria-live="polite" hidden></p>
         </form>
 
+        <section class="booking-status-card" aria-labelledby="booking-status-title">
+            <div class="booking-status-heading">
+                <div>
+                    <span class="booking-eyebrow">STATUS PEMESANAN</span>
+                    <h2 id="booking-status-title">Cek Status Booking</h2>
+                    <p>Masukkan kode booking atau ID Telegram yang digunakan saat memesan.</p>
+                </div>
+            </div>
+            <form class="booking-status-form" id="booking-status-form">
+                <label class="booking-field" for="booking-status-lookup">
+                    <span>Kode Booking atau ID Telegram</span>
+                    <input id="booking-status-lookup" type="text" autocomplete="off" placeholder="Contoh: MF-0012 atau @username" required>
+                </label>
+                <button class="booking-status-submit" id="booking-status-submit" type="submit">Cek Status</button>
+            </form>
+            <p class="booking-status-message" id="booking-status-message" role="status" aria-live="polite" hidden></p>
+            <article class="booking-status-result" id="booking-status-result" aria-label="Detail status booking" aria-live="polite" hidden>
+                <h3>Detail Pemesanan</h3>
+                <dl class="booking-status-details">
+                    <div><dt>Kode Booking</dt><dd id="booking-status-code">-</dd></div>
+                    <div><dt>Nama</dt><dd id="booking-status-name">-</dd></div>
+                    <div><dt>Paket</dt><dd id="booking-status-package">-</dd></div>
+                    <div><dt>Tanggal</dt><dd id="booking-status-date">-</dd></div>
+                    <div><dt>Jam</dt><dd id="booking-status-time">-</dd></div>
+                    <div><dt>Harga</dt><dd id="booking-status-price">-</dd></div>
+                    <div><dt>Status</dt><dd><span class="booking-status-badge" id="booking-status-badge">-</span></dd></div>
+                </dl>
+            </article>
+        </section>
+
         <section class="booked-schedule-card" aria-label="Jadwal studio yang sudah terbooking">
             <div class="booked-schedule-head">
                 <div>
@@ -196,7 +226,7 @@
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="package-service.js"></script>
-    <script src="booking.js?v=packages-1"></script>
+    <script src="booking.js?v=booking-status-1"></script>
     <script src="script.js?v=booking-form-1"></script>
 </body>
 </html>
