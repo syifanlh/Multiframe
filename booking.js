@@ -248,13 +248,7 @@ if (bookingStatusForm) {
             return;
         }
 
-        const identifier = bookingStatusInput.value.trim();
-        const codeMatch = identifier.match(/^#?MF-([A-Za-z0-9_-]+)$/i);
-        const username = identifier.replace(/^@/, "");
-        if (!codeMatch && !/^[A-Za-z0-9_]{5,32}$/.test(username)) {
-            showBookingStatusMessage("Masukkan kode booking atau ID Telegram yang valid.", "error");
-            return;
-        }
+        const query = bookingStatusInput.value.trim();
 
         const originalButtonText = bookingStatusSubmit.textContent;
         bookingStatusSubmit.disabled = true;
@@ -262,33 +256,23 @@ if (bookingStatusForm) {
         showBookingStatusMessage("Sedang memeriksa status booking...", "pending");
 
         try {
-            let query = bookingSupabase
-                .from("bookings")
-                .select("id, nama, paket, tanggal, waktu, harga, harga_angka, status");
-
-            if (codeMatch) {
-                query = query.eq("id", codeMatch[1]).maybeSingle();
-            } else {
-                query = query
-                    .in("telegram", [username, "@" + username])
-                    .order("id", { ascending: false })
-                    .limit(1)
-                    .maybeSingle();
-            }
-
-            const { data, error } = await query;
+            const { data, error } = await bookingSupabase.rpc("check_booking_status", {
+                search_query: query
+            });
             if (error) throw error;
 
-            if (!data) {
+            const booking = Array.isArray(data) ? data[0] : data;
+            if (!booking) {
                 showBookingStatusMessage("Booking tidak ditemukan. Periksa kembali kode booking atau ID Telegram.", "error");
                 return;
             }
 
-            displayBookingStatus(data);
+            displayBookingStatus(booking);
             bookingStatusMessage.hidden = true;
         } catch (error) {
             console.error("Gagal memeriksa status booking:", error);
-            showBookingStatusMessage("Status booking tidak dapat dimuat. Silakan coba lagi.", "error");
+            const errorMessage = error && error.message ? error.message : String(error);
+            showBookingStatusMessage("Gagal memeriksa status booking: " + errorMessage, "error");
         } finally {
             bookingStatusSubmit.disabled = false;
             bookingStatusSubmit.textContent = originalButtonText;

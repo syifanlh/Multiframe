@@ -602,7 +602,8 @@
             Menunggu: "status-pending",
             Dikonfirmasi: "status-confirmed",
             Diproses: "status-processing",
-            Selesai: "status-done"
+            Selesai: "status-done",
+            Dibatalkan: "status-cancelled"
         };
 
         bookings.forEach(function(item, index) {
@@ -647,6 +648,7 @@
                         <option value="Dikonfirmasi" ${statusText === "Dikonfirmasi" ? "selected" : ""}>Dikonfirmasi</option>
                         <option value="Diproses" ${statusText === "Diproses" ? "selected" : ""}>Diproses</option>
                         <option value="Selesai" ${statusText === "Selesai" ? "selected" : ""}>Selesai</option>
+                        <option value="Dibatalkan" ${statusText === "Dibatalkan" ? "selected" : ""}>Dibatalkan</option>
                     </select>
                 </td>
             `;
@@ -778,7 +780,8 @@
                 Menunggu: "order-status-new",
                 Dikonfirmasi: "order-status-confirmed",
                 Diproses: "order-status-processing",
-                Selesai: "order-status-done"
+                Selesai: "order-status-done",
+                Dibatalkan: "order-status-cancelled"
             }[row.dataset.status] || "order-status-new";
             const statusLabel = row.dataset.status;
 

@@ -54,7 +54,26 @@
 
                 <label class="booking-field">
                     <span>Prodi</span>
-                    <input type="text" name="prodi" placeholder="Contoh: Pendidikan Bahasa Inggris" required>
+                    <select name="prodi" required>
+                        <option value="" disabled selected>Pilih Prodi</option>
+                        <option value="Farmasi">Farmasi</option>
+                        <option value="Gizi">Gizi</option>
+                        <option value="Kedokteran">Kedokteran</option>
+                        <option value="Teknik Informatika">Teknik Informatika</option>
+                        <option value="Agroteknologi">Agroteknologi</option>
+                        <option value="Teknik Industri Pertanian">Teknik Industri Pertanian</option>
+                        <option value="Hubungan Internasional">Hubungan Internasional</option>
+                        <option value="Ilmu Komunikasi">Ilmu Komunikasi</option>
+                        <option value="Manajemen">Manajemen</option>
+                        <option value="Ekonomi Islam">Ekonomi Islam</option>
+                        <option value="Hukum Ekonomi Syariah">Hukum Ekonomi Syariah</option>
+                        <option value="Aqidah dan Filsafat Islam">Aqidah dan Filsafat Islam</option>
+                        <option value="Pendidikan Agama Islam">Pendidikan Agama Islam</option>
+                        <option value="Pendidikan Bahasa Arab">Pendidikan Bahasa Arab</option>
+                        <option value="Tadris Bahasa Inggris">Tadris Bahasa Inggris</option>
+                        <option value="Perbandingan Mazhab">Perbandingan Mazhab</option>
+                        <option value="Ilmu Qur'an dan Tafsir">Ilmu Qur'an dan Tafsir</option>
+                    </select>
                 </label>
 
                 <label class="booking-field">
@@ -226,7 +245,7 @@
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="package-service.js"></script>
-    <script src="booking.js?v=booking-status-1"></script>
+    <script src="booking.js?v=booking-status-rpc-1"></script>
     <script src="script.js?v=booking-form-1"></script>
 </body>
 </html>

@@ -136,6 +136,7 @@ button { color: inherit; }
 .order-status-confirmed { background: #d8f6ee; color: #087c68; }
 .order-status-processing { background: #e8e2ff; color: #654fc0; }
 .order-status-done { background: #dff4ef; color: #087c68; }
+.order-status-cancelled { background: #fde8e8; color: #b94a48; }
 .order-action { padding: 5px 10px; border: 1px solid #56a4ed; border-radius: 18px; background: #fff; color: #267bd0; font-size: 8px; cursor: pointer; }
 .order-action:hover { background: #eff7ff; }
 .orders-empty { height: 90px; color: #8d999e; text-align: center; }
@@ -286,6 +287,7 @@ td:first-child { color: #738187; font-size: 9px; }
 .status-pending { background: #fff5e4; color: #a87524; }
 .status-processing { background: #eee8ff; color: #7862a6; }
 .status-done { background: #edf1f8; color: #677da4; }
+.status-cancelled { background: #fde8e8; color: #b94a48; }
 .row-menu { border: 0; background: none; color: #8c999d; font-size: 18px; cursor: pointer; }
 .empty-row { height: 90px; color: #8d999e; text-align: center; }
 .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 19px; border-top: 1px solid #f0f2f3; color: #99a3a7; font-size: 9px; }
