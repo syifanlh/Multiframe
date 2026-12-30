@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="admin.css?v=admin-status-cancelled-1">
+    <link rel="stylesheet" href="admin.css?v=admin-additional-income-1">
 </head>
 <body class="auth-pending">
     <div class="app">
@@ -35,6 +35,10 @@
                 <a class="side-link" href="#reports">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-7"></path></svg>
                     Laporan
+                </a>
+                <a class="side-link" href="#sop">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"></path><path d="M5 4.5v17M9 7h7M9 11h7"></path></svg>
+                    SOP Reservasi
                 </a>
             </nav>
             <div class="sidebar-bottom">
@@ -152,10 +156,10 @@
                             <select class="select-small" id="status-filter" aria-label="Filter status booking">
                                 <option value="all">Semua status</option>
                                 <option value="Menunggu">Menunggu</option>
-                                <option value="Dikonfirmasi">Dikonfirmasi</option>
+                                <option value="Konfirmasi">Konfirmasi</option>
                                 <option value="Diproses">Diproses</option>
                                 <option value="Selesai">Selesai</option>
-                                <option value="Dibatalkan">Dibatalkan</option>
+                                <option value="Batal">Batal</option>
                             </select>
                         </div>
                     </div>
@@ -187,10 +191,10 @@
                             <select class="select-small" id="order-status-filter" aria-label="Filter status pemesanan">
                                 <option value="all">Semua Status</option>
                                 <option value="Menunggu">Menunggu</option>
-                                <option value="Dikonfirmasi">Dikonfirmasi</option>
+                                <option value="Konfirmasi">Konfirmasi</option>
                                 <option value="Diproses">Diproses</option>
                                 <option value="Selesai">Selesai</option>
-                                <option value="Dibatalkan">Dibatalkan</option>
+                                <option value="Batal">Batal</option>
                             </select>
                             <button class="button button-primary" id="order-search-button" type="button">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
@@ -254,7 +258,7 @@
                                 <div class="report-metric-value"><strong id="report-completed-bookings">0</strong></div>
                             </div>
                             <div class="report-metric">
-                                <span class="report-metric-label">Dibatalkan</span>
+                                <span class="report-metric-label">Batal</span>
                                 <div class="report-metric-value"><strong id="report-cancelled-bookings">0</strong></div>
                             </div>
                             <div class="report-metric">
@@ -279,6 +283,84 @@
                             </svg>
                         </section>
                     </div>
+                    <section class="report-card report-wide-card" aria-labelledby="report-income-title">
+                        <div class="report-chart-heading">
+                            <h2 id="report-income-title">Grafik Pemasukan Uang Bulanan</h2>
+                            <div class="report-income-heading-actions">
+                                <span class="report-chart-period" id="report-income-year"></span>
+                                <button class="button button-primary report-income-add-button" id="add-income-button" type="button">+ Tambah Pemasukan</button>
+                            </div>
+                        </div>
+                        <div class="report-income-layout">
+                            <div class="report-income-summary" aria-labelledby="report-income-summary-title">
+                                <h3 id="report-income-summary-title">Ringkasan Pemasukan</h3>
+                                <div class="report-income-metric"><span>Pemasukan Harian</span><strong id="report-income-daily">Rp 0</strong></div>
+                                <div class="report-income-metric"><span>Pemasukan Mingguan</span><strong id="report-income-weekly">Rp 0</strong></div>
+                                <div class="report-income-metric"><span>Pemasukan Bulanan</span><strong id="report-income-monthly">Rp 0</strong></div>
+                                <div class="report-income-metric"><span>Pemasukan Tahunan</span><strong id="report-income-yearly">Rp 0</strong></div>
+                            </div>
+                            <div class="report-income-chart-panel">
+                                <p class="report-data-message" id="report-income-message" role="status" aria-live="polite">Memuat data pemasukan...</p>
+                                <svg class="report-income-chart" id="report-income-chart" viewBox="0 0 760 280" role="img" aria-labelledby="report-income-title report-income-description">
+                                    <desc id="report-income-description">Pendapatan per bulan dari booking selesai dan pemasukan tambahan pada tahun berjalan.</desc>
+                                    <g id="report-income-grid"></g>
+                                    <g class="report-chart-axis" id="report-income-y-labels"></g>
+                                    <g id="report-income-bars"></g>
+                                    <g class="report-chart-axis" id="report-income-x-labels"></g>
+                                </svg>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="report-card report-wide-card additional-income-card" aria-labelledby="additional-income-title">
+                        <div class="report-chart-heading">
+                            <h2 id="additional-income-title">Pemasukan Tambahan</h2>
+                        </div>
+                        <p class="report-data-message" id="additional-income-message" role="status" aria-live="polite">Memuat riwayat pemasukan...</p>
+                        <div class="table-wrap">
+                            <table class="additional-income-table">
+                                <thead>
+                                    <tr><th>Tanggal</th><th>Keterangan</th><th>Catatan</th><th>Nominal</th><th><span class="sr-only">Aksi</span></th></tr>
+                                </thead>
+                                <tbody id="additional-income-rows"><tr><td class="package-empty" colspan="5">Memuat riwayat pemasukan...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="report-card report-wide-card review-report-card" aria-labelledby="review-report-title">
+                        <div class="report-chart-heading">
+                            <h2 id="review-report-title">Penilaian Pelayanan</h2>
+                        </div>
+                        <div class="review-report-summary">
+                            <div><span>Rata-rata rating</span><strong id="review-report-average">0.0/5</strong></div>
+                            <div><span>Total ulasan</span><strong id="review-report-total">0</strong></div>
+                        </div>
+                        <p class="report-data-message" id="review-report-message" role="status" aria-live="polite">Memuat ulasan...</p>
+                        <svg class="review-rating-chart" id="review-rating-chart" viewBox="0 0 760 260" role="img" aria-labelledby="review-report-title review-rating-description">
+                            <desc id="review-rating-description">Distribusi jumlah ulasan berdasarkan rating bintang.</desc>
+                            <g id="review-rating-chart-content"></g>
+                        </svg>
+                        <div class="review-report-list-heading">
+                            <h3>Ulasan Terbaru</h3>
+                            <span>5 ulasan terbaru</span>
+                        </div>
+                        <div class="review-report-list" id="review-report-list" aria-live="polite"></div>
+                    </section>
+                </section>
+                <section class="packages-page sop-page" id="sop" aria-labelledby="sop-page-title" hidden>
+                    <div class="package-toolbar">
+                        <div>
+                            <h1 id="sop-page-title">SOP Reservasi</h1>
+                            <p>Kelola langkah panduan pemesanan yang tampil di halaman booking.</p>
+                        </div>
+                        <button class="button button-primary" id="add-sop-step-button" type="button">+ Tambah langkah SOP</button>
+                    </div>
+                    <section class="packages-card" aria-label="Daftar langkah SOP reservasi">
+                        <div class="table-wrap">
+                            <table class="package-table sop-table">
+                                <thead><tr><th>Nomor</th><th>Judul (Bahasa Indonesia)</th><th>Deskripsi (Bahasa Inggris)</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+                                <tbody id="sop-rows"><tr><td colspan="4" class="package-empty">Memuat langkah SOP...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
                 </section>
             </div>
         </main>
@@ -304,10 +386,10 @@
                 <label for="booking-detail-status">Ubah status</label>
                 <select id="booking-detail-status">
                     <option value="Menunggu">Menunggu</option>
-                    <option value="Dikonfirmasi">Dikonfirmasi</option>
+                    <option value="Konfirmasi">Konfirmasi</option>
                     <option value="Diproses">Diproses</option>
                     <option value="Selesai">Selesai</option>
-                    <option value="Dibatalkan">Dibatalkan</option>
+                    <option value="Batal">Batal</option>
                 </select>
             </div>
             <div class="modal-actions">
@@ -316,6 +398,26 @@
                 <a class="button booking-detail-telegram" id="booking-detail-reminder" href="#" target="_blank" rel="noopener noreferrer" hidden>Kirim Pengingat</a>
                 <button class="button button-primary" id="booking-detail-save" type="button">Simpan Status</button>
             </div>
+        </section>
+    </div>
+    <div class="modal-backdrop" id="income-modal" hidden>
+        <section class="modal income-modal" role="dialog" aria-modal="true" aria-labelledby="income-modal-title">
+            <div class="modal-head">
+                <div><h2 id="income-modal-title">Tambah Pemasukan</h2><p>Catat pemasukan di luar pemesanan.</p></div>
+                <button class="modal-close" id="income-modal-close" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form id="income-form">
+                <div class="form-grid">
+                    <div class="field field-wide"><label for="income-date">Tanggal Uang Masuk</label><input id="income-date" name="income_date" type="date" required></div>
+                    <div class="field field-wide"><label for="income-title">Keterangan / Alasan</label><input id="income-title" name="title" type="text" required maxlength="200" placeholder="Tambah waktu 30 menit sesi indoor"></div>
+                    <div class="field field-wide"><label for="income-amount">Nominal (Rupiah)</label><input id="income-amount" name="amount" type="number" min="1000" step="1" required placeholder="25000"></div>
+                    <div class="field field-wide"><label for="income-notes">Catatan Tambahan (opsional)</label><textarea id="income-notes" name="notes" rows="3" placeholder="Nama pelanggan atau kode booking #MF-0004"></textarea></div>
+                </div>
+                <div class="modal-actions">
+                    <button class="button" id="income-modal-cancel" type="button">Batal</button>
+                    <button class="button button-primary" id="save-income-button" type="submit">Simpan pemasukan</button>
+                </div>
+            </form>
         </section>
     </div>
     <div class="modal-backdrop" id="package-modal" hidden>
@@ -347,11 +449,28 @@
             </form>
         </section>
     </div>
+    <div class="modal-backdrop" id="sop-modal" hidden>
+        <section class="modal package-modal sop-modal" role="dialog" aria-modal="true" aria-labelledby="sop-modal-title">
+            <div class="modal-head">
+                <div><h2 id="sop-modal-title">Tambah langkah SOP</h2><p>Langkah ini akan tampil di panduan pemesanan.</p></div>
+                <button class="modal-close" id="sop-modal-close" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form id="sop-form">
+                <input id="sop-id" type="hidden">
+                <div class="package-form-grid">
+                    <div class="field"><label for="sop-step-number">Nomor Urut</label><input id="sop-step-number" type="number" min="1" step="1" required></div>
+                    <div class="field field-wide"><label for="sop-title-id">Judul (Bahasa Indonesia)</label><input id="sop-title-id" type="text" maxlength="240" required></div>
+                    <div class="field field-wide"><label for="sop-desc-en">Deskripsi (Bahasa Inggris)</label><textarea id="sop-desc-en" rows="4" maxlength="1000" required></textarea></div>
+                </div>
+                <div class="modal-actions"><button class="button" id="sop-modal-cancel" type="button">Batal</button><button class="button button-primary" id="save-sop-step-button" type="submit">Simpan langkah</button></div>
+            </form>
+        </section>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="package-service.js"></script>
-    <script src="admin.js?v=admin-status-cancelled-1"></script>
+    <script src="admin.js?v=admin-additional-income-1"></script>
 </body>
 </html>

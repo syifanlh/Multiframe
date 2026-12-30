@@ -54,12 +54,12 @@ insert into public.packages (
     'foto-indoor',
     'Foto Indoor',
     'Sesi Foto Indoor',
-    'Rp 15.000–60.000',
+    'Rp 15.000–50.000',
     15000,
     'Sesi foto di dalam studio dengan suasana yang nyaman.',
     'Pilih sesi foto indoor untuk potret personal maupun foto bersama dengan pilihan paket sesuai kebutuhan.',
     array['Sesi foto di studio', 'Arahan pose dari tim', 'Hasil foto sesuai paket', 'Berkas digital foto', '5 foto diedit', 'Cetak foto +Rp5.000'],
-    '[{"label":"Foto Personal","price":"Rp 15.000","price_amount":15000,"duration":"30 menit","capacity":"1 orang"},{"label":"Foto Group","price":"Rp 60.000","price_amount":60000,"duration":"30 menit","capacity":"-"}]'::jsonb,
+    '[{"label":"Foto Personal","price":"Rp 15.000","price_amount":15000,"duration":"30 menit","capacity":"1 orang"},{"label":"Foto Group","price":"Rp 50.000","price_amount":50000,"duration":"30 menit","capacity":"5 orang"}]'::jsonb,
     array['foto/foto group 3.jpg', 'foto/indoor-photo.jpg', 'foto/foto group 1.jpg'],
     2
 ),
@@ -71,7 +71,7 @@ insert into public.packages (
     50000,
     'Abadikan momen dengan latar dan suasana luar ruangan.',
     'Sesi foto outdoor untuk potret personal maupun grup dengan suasana yang lebih terbuka.',
-    array['Sesi foto di studio', 'Arahan pose dari tim', 'Hasil foto sesuai paket', 'Berkas digital foto', '5 foto diedit', 'Cetak foto +Rp5.000'],
+    array['Arahan pose dari tim', 'Hasil foto sesuai paket', 'Berkas digital foto', '5 foto diedit', 'Cetak foto +Rp5.000'],
     '[{"label":"Paket Outdoor","price":"Rp 50.000","price_amount":50000,"duration":"20 menit","capacity":"1 orang"}]'::jsonb,
     array['foto/outdoor group 1.jpg', 'foto/outdoor group 2.jpg', 'foto/outdoor group 3.jpg'],
     3
@@ -93,16 +93,41 @@ insert into public.packages (
     'foto-personal',
     'Foto Wisuda',
     'Sesi Foto Wisuda',
-    'Rp 20.000',
-    20000,
+    'Rp 50.000',
+    50000,
     'Sesi foto untuk mengabadikan momen wisuda.',
     'Pilih sesi foto wisuda untuk mendapatkan koleksi potret diri dan momen kelulusan yang berkesan.',
-    array['Sesi foto di studio', 'Arahan pose dari tim', 'Hasil foto sesuai paket', 'Berkas digital foto', '5 foto diedit', 'Cetak foto +Rp5.000'],
-    '[{"label":"Paket Wisuda","price":"Rp 20.000","price_amount":20000,"duration":"30 menit","capacity":"1 orang"}]'::jsonb,
+    array['Arahan pose dari tim', 'Hasil foto sesuai paket', 'Berkas digital foto', '5 foto diedit', 'Cetak foto +Rp5.000'],
+    '[{"label":"Paket Wisuda","price":"Rp 50.000","price_amount":50000,"duration":"30 menit","capacity":"1 orang"}]'::jsonb,
     array['foto/outdoor 2.jpg', 'foto/outdoor 1.jpg', 'foto/outdoor 3.jpg'],
     5
 )
 on conflict (slug) do nothing;
+
+update public.packages
+set includes = array_remove(includes, 'Sesi foto di studio')
+where slug = 'foto-outdoor';
+
+update public.packages
+set price_label = 'Rp 15.000–50.000',
+price_options = jsonb_set(
+    jsonb_set(
+        jsonb_set(price_options, '{1,price}', '"Rp 50.000"'::jsonb),
+        '{1,price_amount}', '50000'::jsonb
+    ),
+    '{1,capacity}', '"5 orang"'::jsonb
+    )
+where slug = 'foto-indoor';
+
+update public.packages
+set includes = array_remove(includes, 'Sesi foto di studio'),
+    price_label = 'Rp 50.000',
+    price_amount = 50000,
+    price_options = jsonb_set(
+        jsonb_set(price_options, '{0,price}', '"Rp 50.000"'::jsonb),
+        '{0,price_amount}', '50000'::jsonb
+    )
+where slug = 'foto-personal';
 
 do $$
 begin

@@ -2,6 +2,7 @@ const bookingForm = document.querySelector("#booking-form");
 const bookingDate = document.querySelector("#booking-date");
 const bookingDay = document.querySelector("#booking-day");
 const bookingPackage = document.querySelector("#booking-package");
+const bookingPhotoType = document.querySelector('select[name="jenis_foto"]');
 const bookingPrice = document.querySelector("#booking-price");
 const bookingMessage = document.querySelector("#booking-message");
 const bookingTime = document.querySelector("#booking-time");
@@ -119,19 +120,43 @@ if (bookingDate && bookingDay) {
     });
 }
 
-if (bookingPackage && bookingPrice) {
-    bookingPackage.addEventListener("change", function() {
-        const selected = bookingPackage.options[bookingPackage.selectedIndex];
-        const price = Number(selected.dataset.price || 0);
+function getSelectedBookingPrice() {
+    if (!bookingPackage) return 0;
+    const selected = bookingPackage.options[bookingPackage.selectedIndex];
+    if (!selected || !selected.value) return 0;
 
-        if (!price) {
-            bookingPrice.value = "";
-            return;
-        }
-
-        bookingPrice.value = "Rp " + price.toLocaleString("id-ID");
+    const photoType = bookingPhotoType ? bookingPhotoType.value.trim().toLocaleLowerCase("id") : "";
+    const priceOptions = JSON.parse(selected.dataset.priceOptions || "[]");
+    const matchingPriceOption = priceOptions.find(function(option) {
+        const label = String(option.label || "").trim().toLocaleLowerCase("id");
+        return photoType && (label === photoType || label === "foto " + photoType);
     });
+
+    if (matchingPriceOption) {
+        const optionPrice = Number(matchingPriceOption.price_amount);
+        if (Number.isFinite(optionPrice) && optionPrice >= 0) return optionPrice;
+        const priceFromLabel = String(matchingPriceOption.price || "").replace(/\D/g, "");
+        if (priceFromLabel) return Number(priceFromLabel);
+    }
+
+    const packagePrice = Number(selected.dataset.price || 0);
+    return Number.isFinite(packagePrice) ? packagePrice : 0;
 }
+
+function updateBookingPrice() {
+    if (!bookingPrice) return 0;
+
+    const price = getSelectedBookingPrice();
+    if (!price) {
+        bookingPrice.value = "";
+        return 0;
+    }
+
+    bookingPrice.value = "Rp " + price.toLocaleString("id-ID");
+    return price;
+}
+if (bookingPackage) bookingPackage.addEventListener("change", updateBookingPrice);
+if (bookingPhotoType) bookingPhotoType.addEventListener("change", updateBookingPrice);
 
 const requestedPackage = new URLSearchParams(window.location.search).get("package");
 
@@ -152,6 +177,7 @@ async function loadPackageOptions() {
             const option = document.createElement("option");
             option.value = item.slug;
             option.dataset.price = item.price_amount || 0;
+            option.dataset.priceOptions = JSON.stringify(item.price_options || []);
             option.textContent = item.name;
             bookingPackage.appendChild(option);
         });
@@ -187,6 +213,8 @@ if (bookingPackage && window.MultiFramePackageService) {
 }
 
 const sopModal = document.querySelector("#booking-sop-modal");
+const bookingSopContent = document.querySelector("#booking-sop-content");
+const bookingSopLoadMessage = document.querySelector("#booking-sop-load-message");
 const sopOpen = document.querySelector("#booking-sop-open");
 const sopConfirm = document.querySelector("#booking-sop-confirm");
 const bookingSubmit = document.querySelector("#booking-submit");
@@ -198,6 +226,48 @@ const SUPABASE_ANON_KEY = supabaseConfig ? supabaseConfig.publishableKey : "";
 const bookingSupabase = typeof supabase !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY
     ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+
+async function loadSopSteps() {
+    if (!bookingSopContent) return;
+
+    try {
+        if (!bookingSupabase) throw new Error("Koneksi Supabase belum tersedia.");
+        const { data, error } = await bookingSupabase
+            .from("sop_steps")
+            .select("step_number, title_id, desc_en")
+            .order("step_number", { ascending: true });
+        if (error) throw error;
+
+        bookingSopContent.textContent = "";
+        if (!data || !data.length) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "booking-sop-empty";
+            emptyMessage.textContent = "Belum ada langkah SOP.";
+            bookingSopContent.appendChild(emptyMessage);
+            bookingSopLoadMessage.hidden = true;
+            return;
+        }
+
+        data.forEach(function(step) {
+            const article = document.createElement("article");
+            const number = document.createElement("span");
+            number.textContent = String(step.step_number).padStart(2, "0");
+            const copy = document.createElement("div");
+            const title = document.createElement("strong");
+            title.textContent = step.title_id || "";
+            const description = document.createElement("p");
+            description.textContent = step.desc_en || "";
+            copy.append(title, description);
+            article.append(number, copy);
+            bookingSopContent.appendChild(article);
+        });
+        bookingSopLoadMessage.hidden = true;
+    } catch (error) {
+        console.error("Gagal memuat SOP reservasi:", error);
+        bookingSopLoadMessage.textContent = "Gagal memuat SOP terbaru: " + error.message + " Panduan bawaan ditampilkan.";
+        bookingSopLoadMessage.hidden = false;
+    }
+}
 
 function formatBookingStatusCode(id) {
     return "MF-" + String(id).padStart(4, "0");
@@ -311,6 +381,7 @@ async function loadBookedSchedule() {
 }
 
 document.addEventListener("DOMContentLoaded", loadBookedSchedule);
+document.addEventListener("DOMContentLoaded", loadSopSteps);
 
 function openSopModal() {
     if (!sopModal) return;
@@ -368,6 +439,7 @@ if (bookingForm) {
             }
             return;
         }
+        const hargaAngka = updateBookingPrice();
         const data = new FormData(bookingForm);
         const telegram = String(data.get("telegram") || "").trim();
         const isCustomTime = bookingTime && bookingTime.value === "custom";
@@ -376,7 +448,6 @@ if (bookingForm) {
             : String(data.get("waktu") || "");
 
         const selectedPackage = bookingPackage.options[bookingPackage.selectedIndex];
-        const hargaAngka = Number(selectedPackage ? selectedPackage.dataset.price || 0 : 0);
 
         const newBooking = {
             nama: String(data.get("nama") || "").trim(),

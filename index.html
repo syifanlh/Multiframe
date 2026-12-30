@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=packages-1">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=title-accent-1">
 </head>
 
 <body class="landing-page">
@@ -78,7 +78,7 @@
 
                 <h1>
                     Capture Your<br>
-                    <span>Best Moments</span>
+                    <span class="gradient-accent hero-gradient-accent">Best Moments</span>
                 </h1>
 
                 <p class="home-description">
@@ -138,7 +138,7 @@
                     </svg>
                     <h2 id="why-title">
                         <span class="why-title-line">Mengapa Memilih</span>
-                        <em>MultiFrame?</em>
+                        <em class="gradient-accent brand-italic">MultiFrame?</em>
                     </h2>
                     <p class="why-description">
                         MultiFrame hadir sebagai studio multimedia profesional di bawah naungan
@@ -174,28 +174,33 @@
                         <circle cx="10" cy="7" r="3"></circle>
                         <path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M16 4.15a3 3 0 0 1 0 5.7"></path>
                     </svg>
-                    <span><strong>100+</strong><small>Klien Puas</small></span>
+                    <span><strong id="customer-review-count">0</strong><small>Klien Puas</small></span>
                 </div>
                 <div class="why-stat">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"></path>
                     </svg>
-                    <span><strong>4.9/5</strong><small>Kepuasan Pelanggan</small></span>
+                    <span><strong id="customer-satisfaction">0.0/5</strong><small>Kepuasan Pelanggan</small></span>
                 </div>
                 <div class="why-stat">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
                         <circle cx="12" cy="10" r="2.5"></circle>
                     </svg>
-                    <span><strong>UNIDA Putri</strong><small>Kampus yang Inspiratif</small></span>
+                    <span><strong>105 Beirut</strong><small>UNIDA Putri kelas C</small></span>
                 </div>
+            </div>
+            <div class="review-cta">
+                <p>Punya pengalaman bersama kami? Bantu kami menjadi lebih baik.</p>
+                <button class="review-open-button" id="review-open-button" type="button">Beri Ulasan &amp; Saran</button>
+                <p class="review-load-message" id="review-load-message" role="status" aria-live="polite" hidden></p>
             </div>
         </div>
     </section>
 
     <section class="bestseller-section" id="catalog" aria-labelledby="catalog-title">
         <div class="bestseller-heading">
-            <h2 id="catalog-title">Catalog</h2>
+            <h2 id="catalog-title" class="gradient-accent">Catalog</h2>
             <a href="catalog.html">Lihat detailnya <span aria-hidden="true">→</span></a>
         </div>
         <div class="bestseller-carousel">
@@ -206,7 +211,7 @@
     <section class="page-main" id="gallery">
         <header class="page-heading gallery-heading">
             <span class="page-eyebrow">CERITA DALAM SETIAP BINGKAI</span>
-            <h2>Galeri <em>MultiFrame</em></h2>
+            <h2>Galeri <em class="gradient-accent brand-italic">MultiFrame</em></h2>
             <p>Beberapa moment dan karya yang diabadikan bersama tim Multimedia UNIDA Putri.</p>
         </header>
         <div class="gallery-grid" role="group" aria-label="Galeri foto">
@@ -233,22 +238,14 @@
     </section>
 
     <section class="page-main contact-main" id="contact">
-        <header class="page-heading">
-            <span class="page-eyebrow">KAMI SIAP MEMBANTU</span>
-            <h2>Hubungi <em>MultiFrame</em></h2>
+        <section class="contact-cta" aria-labelledby="contact-cta-title">
+            <h2 id="contact-cta-title">Hubungi <span class="gradient-accent brand-italic">MultiFrame</span></h2>
             <p>Hubungi tim Multimedia UNIDA Putri untuk bertanya atau merencanakan sesi foto.</p>
-        </header>
-        <div class="contact-grid" aria-label="Kontak Multimedia UNIDA Putri">
-            <a class="contact-card" href="https://wa.me/6285732763562" target="_blank" rel="noopener noreferrer">
-                <img class="contact-card-icon" src="foto/logo wa.jpg" alt="" aria-hidden="true">
-                <span class="contact-card-label">WhatsApp</span><strong>+62 857-3276-3562</strong><small>Chat tim kami</small>
-            </a>
-            <a class="contact-card" href="https://t.me/Multimediaunidaputri" target="_blank" rel="noopener noreferrer">
-                <img class="contact-card-icon" src="foto/logo telegram.jpg" alt="" aria-hidden="true">
-                <span class="contact-card-label">Telegram</span><strong>@Multimediaunidaputri</strong><small>Kirim pesan langsung</small>
-            </a>
-        </div>
-
+            <div class="contact-cta-actions">
+                <a class="contact-cta-primary" href="https://wa.me/6285732763562" target="_blank" rel="noopener noreferrer"><img src="foto/logo wa.jpg" alt="" aria-hidden="true"> Chat WhatsApp Sekarang</a>
+                <a class="contact-cta-secondary" href="https://t.me/Multimediaunidaputri" target="_blank" rel="noopener noreferrer"><img src="foto/logo telegram.jpg" alt="" aria-hidden="true"> Telegram</a>
+            </div>
+        </section>
         <section class="social-showcase" aria-label="Instagram MultiFrame" style="margin-top: 56px;">
             <!-- Elfsight Instagram Feed | Untitled Instagram Feed -->
             <script src="https://elfsightcdn.com/platform.js" async></script>
@@ -308,6 +305,50 @@
         </div>
     </footer>
 
+    <div class="review-modal" id="review-modal" hidden>
+        <button class="review-modal-backdrop" type="button" data-review-close aria-label="Tutup formulir ulasan"></button>
+        <section class="review-modal-panel" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+            <header class="review-modal-head">
+                <div>
+                    <span class="review-modal-eyebrow">SARAN &amp; KRITIK</span>
+                    <h2 id="review-modal-title">Beri Ulasan</h2>
+                    <p>Masukan Anda membantu kami memberikan layanan yang lebih baik.</p>
+                </div>
+                <button class="review-modal-close" type="button" data-review-close aria-label="Tutup">×</button>
+            </header>
+            <form id="review-form">
+                <label class="review-field">
+                    <span>Nama pelanggan <small>(opsional)</small></span>
+                    <input id="review-name" name="name" type="text" maxlength="100" autocomplete="name" placeholder="Nama Anda">
+                </label>
+                <fieldset class="review-rating-field">
+                    <legend>Rating <span aria-hidden="true">*</span></legend>
+                    <div class="review-stars" id="review-stars" role="radiogroup" aria-label="Pilih rating dari 1 sampai 5">
+                        <input id="review-rating-1" name="rating" type="radio" value="1" required aria-label="1 bintang">
+                        <label for="review-rating-1" data-rating-value="1" aria-hidden="true">★</label>
+                        <input id="review-rating-2" name="rating" type="radio" value="2" required aria-label="2 bintang">
+                        <label for="review-rating-2" data-rating-value="2" aria-hidden="true">★</label>
+                        <input id="review-rating-3" name="rating" type="radio" value="3" required aria-label="3 bintang">
+                        <label for="review-rating-3" data-rating-value="3" aria-hidden="true">★</label>
+                        <input id="review-rating-4" name="rating" type="radio" value="4" required aria-label="4 bintang">
+                        <label for="review-rating-4" data-rating-value="4" aria-hidden="true">★</label>
+                        <input id="review-rating-5" name="rating" type="radio" value="5" required aria-label="5 bintang">
+                        <label for="review-rating-5" data-rating-value="5" aria-hidden="true">★</label>
+                    </div>
+                </fieldset>
+                <label class="review-field">
+                    <span>Saran &amp; Kritik</span>
+                    <textarea id="review-comment" name="comment" rows="4" maxlength="2000" required placeholder="Ceritakan pengalaman atau saran Anda..."></textarea>
+                </label>
+                <p class="auth-message review-message" id="review-message" role="status" aria-live="polite" hidden></p>
+                <div class="review-actions">
+                    <button class="review-cancel-button" type="button" data-review-close>Batal</button>
+                    <button class="review-submit-button" id="review-submit" type="submit">Kirim Ulasan</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
     <main class="auth-page" id="auth-page" hidden>
 
         <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
@@ -345,7 +386,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="package-service.js"></script>
     <script src="catalog-packages.js"></script>
-    <script src="script.js?v=booking-nav-1"></script>
+    <script src="script.js?v=customer-reviews-1"></script>
 
 </body>
 </html>

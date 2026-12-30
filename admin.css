@@ -139,6 +139,7 @@ button { color: inherit; }
 .order-status-cancelled { background: #fde8e8; color: #b94a48; }
 .order-action { padding: 5px 10px; border: 1px solid #56a4ed; border-radius: 18px; background: #fff; color: #267bd0; font-size: 8px; cursor: pointer; }
 .order-action:hover { background: #eff7ff; }
+.order-review-action { display: inline-block; margin-left: 6px; text-decoration: none; white-space: nowrap; }
 .orders-empty { height: 90px; color: #8d999e; text-align: center; }
 .orders-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid #edf1f6; color: #78869d; font-size: 9px; }
 .packages-page { max-width: 1150px; margin: 0 auto; }
@@ -148,6 +149,8 @@ button { color: inherit; }
 .packages-card { overflow: hidden; border: 1px solid #e3eaf3; border-radius: 12px; background: #fff; box-shadow: 0 8px 26px rgba(34, 67, 117, .05); }
 .package-table th { padding: 12px 16px; color: #75839b; font-size: 9px; font-weight: 600; }
 .package-table td { padding: 13px 16px; border-top: 1px solid #edf1f6; color: #384b68; font-size: 10px; }
+.sop-table td:first-child { width: 76px; white-space: nowrap; font-weight: 600; }
+.sop-table .sop-description { max-width: 560px; line-height: 1.5; white-space: normal; }
 .package-cover-thumbnail { display: block; width: 48px; height: 48px; border-radius: 9px; object-fit: cover; }
 .package-row-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .package-edit-button, .package-delete-button { min-height: 30px; padding: 0 10px; font-size: 9px; }
@@ -197,6 +200,59 @@ button { color: inherit; }
 .report-chart-area { fill: url(#reportChartFill); }
 .report-chart-line { fill: none; stroke: #2e8de0; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
 .report-chart-point { fill: #fff; stroke: #2e8de0; stroke-width: 2; }
+.report-wide-card { margin-top: 16px; padding: 18px 19px 16px; }
+.report-data-message { margin: 11px 0 0; color: #74839b; font-size: 9px; line-height: 1.6; }
+.report-data-message[hidden] { display: none; }
+.report-income-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: stretch; margin-top: 14px; }
+.report-income-summary { display: flex; flex-direction: column; padding: 14px 15px; border: 1px solid #e3eaf3; border-radius: 10px; background: #f7f9fd; }
+.report-income-summary h3 { margin: 0 0 4px; color: #263b5d; font-size: 11px; font-weight: 600; }
+.report-income-metric { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; padding: 11px 0; border-bottom: 1px solid #e7edf5; }
+.report-income-metric:last-child { padding-bottom: 2px; border-bottom: 0; }
+.report-income-metric span { color: #6f7d96; font-size: 9px; }
+.report-income-metric strong { color: #087f8c; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.report-income-chart-panel { min-width: 0; }
+.report-income-chart { display: block; width: 100%; height: 280px; margin-top: 8px; overflow: visible; }
+.report-income-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.report-income-add-button { min-height: 30px; padding: 0 10px; font-size: 9px; }
+.additional-income-card { overflow: hidden; }
+.additional-income-table { min-width: 680px; }
+.additional-income-table thead { background: #f7f9fd; }
+.additional-income-table th { height: 40px; color: #415274; font-size: 9px; letter-spacing: 0; text-transform: none; }
+.additional-income-table td { height: 44px; padding: 8px 19px; border-top: 1px solid #edf1f6; color: #53636a; font-size: 10px; }
+.additional-income-table td:nth-child(2) { color: #263b5d; font-weight: 600; white-space: normal; }
+.additional-income-notes { max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+.income-delete-button { min-height: 26px; padding: 0 9px; color: #b94a48; font-size: 9px; }
+.income-modal { max-height: calc(100vh - 40px); overflow-y: auto; }
+.income-modal .field textarea { width: 100%; min-height: 74px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); font: inherit; font-size: 10px; resize: vertical; }
+.income-modal .field textarea:focus { border-color: #8cc9cb; outline: none; box-shadow: 0 0 0 3px rgba(8,127,140,.08); }
+.income-modal .field textarea::placeholder { color: #a0aaae; }
+.report-income-grid line, .review-rating-grid { stroke: #e8edf5; stroke-dasharray: 3 4; }
+.report-income-bar { fill: #2e8de0; transition: fill .18s ease; }
+.report-income-bar:hover { fill: #087f8c; }
+.review-report-summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0 5px; }
+.review-report-summary > div { min-width: 150px; padding: 11px 14px; border: 1px solid #e3eaf3; border-radius: 10px; background: #f7f9fd; }
+.review-report-summary span, .review-report-summary strong { display: block; }
+.review-report-summary span { color: #6f7d96; font-size: 9px; }
+.review-report-summary strong { margin-top: 4px; color: #087f8c; font-size: 16px; }
+.review-rating-chart { display: block; width: 100%; height: 260px; margin-top: 4px; overflow: visible; }
+.review-rating-grid { fill: none; }
+.review-rating-bar { fill: #0e9b9b; transition: fill .18s ease; }
+.review-rating-bar:hover { fill: #2e8de0; }
+.review-report-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; padding-bottom: 10px; border-bottom: 1px solid #edf1f6; }
+.review-report-list-heading h3 { margin: 0; color: #19345c; font-size: 10px; }
+.review-report-list-heading span { color: #829096; font-size: 8px; }
+.review-report-list { display: grid; }
+.review-report-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid #edf1f6; }
+.review-report-item:last-child { border-bottom: 0; }
+.review-report-item-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.review-report-item-head strong { color: #19345c; font-size: 9px; }
+.review-report-rating { color: #bd8413; font-size: 9px; font-weight: 600; }
+.review-report-date { color: #829096; font-size: 8px; }
+.review-report-comment { grid-column: 1; margin: 0; color: #53647b; font-size: 9px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.button.review-delete-button { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 28px; padding: 0 9px; border-color: #f0d7d7; color: #a33e3e; font-size: 8px; }
+.button.review-delete-button:hover { border-color: #e5bebe; background: #fff7f7; }
+.button.review-delete-button:disabled { cursor: wait; opacity: .6; }
+.review-report-empty { padding: 18px 0; color: #829096; font-size: 9px; }
 @media print {
     body { background: #fff !important; }
     .sidebar, .topbar, .toast, .modal-backdrop { display: none !important; }
@@ -350,6 +406,9 @@ td:first-child { color: #738187; font-size: 9px; }
     .orders-filters .select-small { flex: 1; }
     .report-grid { grid-template-columns: 1fr; }
     .report-chart { height: 220px; }
+    .report-income-layout { grid-template-columns: 1fr; gap: 14px; }
+    .report-income-chart { height: 250px; }
+    .review-rating-chart { height: 230px; }
     .overview-grid { grid-template-columns: 1fr; }
     .welcome { align-items: flex-start; flex-direction: column; }
     .welcome-actions { width: 100%; flex-wrap: wrap; }
@@ -357,10 +416,12 @@ td:first-child { color: #738187; font-size: 9px; }
 @media (max-width: 520px) {
     #booking-detail-modal { padding: 12px; }
     .booking-detail-modal { padding: 19px; }
+    .income-modal { padding: 19px; }
     .booking-detail-grid { gap: 0 12px; }
     .booking-detail-grid > div { padding: 9px 0; }
     .booking-detail-modal .modal-actions { flex-wrap: wrap; }
     .booking-detail-modal .modal-actions .button { flex: 1; }
+    .income-modal .modal-actions .button { flex: 1; }
     .stats { gap: 9px; }
     .stat-card { min-height: 118px; padding: 13px; }
     .stat-value strong { font-size: 20px; }

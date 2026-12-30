@@ -115,6 +115,220 @@ const supabaseClient = config && supabaseLibrary && supabaseLibrary.createClient
     ? supabaseLibrary.createClient(config.url, config.publishableKey)
     : null;
 
+const satisfactionValue = document.querySelector("#customer-satisfaction");
+const reviewCountValue = document.querySelector("#customer-review-count");
+const reviewOpenButton = document.querySelector("#review-open-button");
+const reviewModal = document.querySelector("#review-modal");
+const reviewForm = document.querySelector("#review-form");
+const reviewMessage = document.querySelector("#review-message");
+const reviewSubmitButton = document.querySelector("#review-submit");
+const reviewStars = document.querySelector("#review-stars");
+const reviewLoadMessage = document.querySelector("#review-load-message");
+
+function showReviewLoadError(message) {
+    if (!reviewLoadMessage) return;
+
+    reviewLoadMessage.textContent = "Statistik ulasan belum dapat dimuat: " + message;
+    reviewLoadMessage.hidden = false;
+}
+
+function showReviewMessage(message, state) {
+    if (!reviewMessage) return;
+
+    reviewMessage.textContent = message;
+    reviewMessage.dataset.state = state;
+    reviewMessage.hidden = false;
+}
+
+function renderReviewStars(rating) {
+    if (!reviewStars) return;
+
+    reviewStars.querySelectorAll("[data-rating-value]").forEach(function(star) {
+        star.classList.toggle("is-active", Number(star.dataset.ratingValue) <= rating);
+    });
+}
+
+let reviewStatsRequestId = 0;
+
+async function loadReviewStats() {
+    if (!satisfactionValue && !reviewCountValue) return;
+
+    const requestId = ++reviewStatsRequestId;
+    if (satisfactionValue) satisfactionValue.textContent = "—/5";
+    if (reviewCountValue) reviewCountValue.textContent = "—";
+
+    if (!supabaseClient) {
+        const error = new Error("Koneksi Supabase belum tersedia.");
+        console.error("Gagal memuat rating ulasan:", error);
+        showReviewLoadError(error.message);
+        return;
+    }
+
+    try {
+        const ratings = [];
+        let reviewCount = 0;
+        const pageSize = 1000;
+        let start = 0;
+        let hasMore = true;
+
+        while (hasMore) {
+            const { data, error } = await supabaseClient
+                .from("reviews")
+                .select("rating")
+                .range(start, start + pageSize - 1);
+            if (error) throw error;
+
+            const rows = data || [];
+            reviewCount += rows.length;
+            rows.forEach(function(review) {
+                const rating = Number(review.rating);
+                if (Number.isInteger(rating) && rating >= 1 && rating <= 5) {
+                    ratings.push(rating);
+                }
+            });
+
+            hasMore = rows.length === pageSize;
+            start += pageSize;
+        }
+
+        if (requestId !== reviewStatsRequestId) return;
+
+        if (reviewLoadMessage) {
+            reviewLoadMessage.hidden = true;
+            reviewLoadMessage.textContent = "";
+        }
+
+        if (reviewCountValue) reviewCountValue.textContent = String(reviewCount);
+
+        if (ratings.length === 0) {
+            if (satisfactionValue) satisfactionValue.textContent = "0.0/5";
+            return;
+        }
+
+        const average = ratings.reduce(function(total, rating) {
+            return total + rating;
+        }, 0) / ratings.length;
+        if (satisfactionValue) satisfactionValue.textContent = average.toFixed(1) + "/5";
+    } catch (error) {
+        if (requestId !== reviewStatsRequestId) return;
+        console.error("Gagal memuat rating ulasan dari Supabase:", error);
+        const errorMessage = error && error.message ? error.message : String(error);
+        showReviewLoadError(errorMessage);
+    }
+}
+
+function openReviewModal() {
+    if (!reviewModal || document.body.classList.contains("auth-mode")) return;
+
+    if (reviewForm) reviewForm.reset();
+    renderReviewStars(0);
+    if (reviewMessage) {
+        reviewMessage.hidden = true;
+        reviewMessage.textContent = "";
+        delete reviewMessage.dataset.state;
+    }
+
+    reviewModal.hidden = false;
+    document.body.classList.add("review-modal-open");
+    const nameInput = document.querySelector("#review-name");
+    if (nameInput) nameInput.focus();
+}
+
+function closeReviewModal() {
+    if (!reviewModal || reviewModal.hidden) return;
+
+    reviewModal.hidden = true;
+    document.body.classList.remove("review-modal-open");
+    if (reviewOpenButton) reviewOpenButton.focus();
+}
+
+if (satisfactionValue || reviewCountValue) loadReviewStats();
+
+if (reviewOpenButton) {
+    reviewOpenButton.addEventListener("click", openReviewModal);
+}
+
+const reviewQuery = new URLSearchParams(window.location.search);
+if (reviewModal && reviewQuery.get("ulasan") === "1") {
+    openReviewModal();
+    const requestedName = reviewQuery.get("nama");
+    const reviewNameInput = document.querySelector("#review-name");
+    if (requestedName && reviewNameInput) {
+        reviewNameInput.value = requestedName.slice(0, 100);
+    }
+}
+
+document.querySelectorAll("[data-review-close]").forEach(function(button) {
+    button.addEventListener("click", closeReviewModal);
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape" && reviewModal && !reviewModal.hidden) {
+        closeReviewModal();
+    }
+});
+
+if (reviewForm) {
+    reviewForm.addEventListener("change", function(event) {
+        if (event.target.name === "rating") {
+            renderReviewStars(Number(event.target.value));
+        }
+    });
+
+    reviewForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const checkedRating = reviewForm.querySelector('input[name="rating"]:checked');
+        const commentInput = document.querySelector("#review-comment");
+        const comment = commentInput.value.trim();
+        const rating = checkedRating ? Number(checkedRating.value) : 0;
+        const name = document.querySelector("#review-name").value.trim() || "Anonim";
+
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            showReviewMessage("Silakan pilih rating bintang 1 sampai 5.", "error");
+            return;
+        }
+
+        if (!comment) {
+            commentInput.setCustomValidity("Saran dan kritik wajib diisi.");
+            commentInput.reportValidity();
+            commentInput.setCustomValidity("");
+            return;
+        }
+
+        if (!supabaseClient) {
+            const error = new Error("Koneksi Supabase belum tersedia.");
+            console.error("Gagal mengirim ulasan ke Supabase:", error);
+            showReviewMessage("Gagal mengirim ulasan: " + error.message, "error");
+            return;
+        }
+
+        reviewSubmitButton.disabled = true;
+        reviewSubmitButton.textContent = "Mengirim...";
+
+        try {
+            const { error } = await supabaseClient.from("reviews").insert({
+                name: name,
+                rating: rating,
+                comment: comment
+            });
+            if (error) throw error;
+
+            showReviewMessage("Terima kasih! Ulasan Anda berhasil dikirim.", "success");
+            reviewForm.reset();
+            renderReviewStars(0);
+            await loadReviewStats();
+        } catch (error) {
+            console.error("Gagal mengirim ulasan ke Supabase:", error);
+            const errorMessage = error && error.message ? error.message : String(error);
+            showReviewMessage("Gagal mengirim ulasan: " + errorMessage, "error");
+        } finally {
+            reviewSubmitButton.disabled = false;
+            reviewSubmitButton.textContent = "Kirim Ulasan";
+        }
+    });
+}
+
 function redirectAdminSession(session) {
     const userEmail = session && session.user && session.user.email;
     if (userEmail && userEmail.toLowerCase() === adminEmail && !window.location.pathname.endsWith("/admin.html")) {
